@@ -35,9 +35,6 @@ Use **Continue your Alpha project** at the top of the Builder. Inspect the compl
 
 ## Optional AGIJobManager handoff
 
-For a funded catalog rehearsal on the native valueless testnet, see
-[SOVEREIGN TEST work orders](SOVEREIGN_TEST.md).
-
 The advanced request reuses the repository's employer model and exact six-decimal USDC arithmetic. At the illustrative shared 8% review allocation, 100 USDC splits into 8 for all reviewers together, 30 and 10 for the recipients, and 52 for the Agent. The zero-validator buyer-acceptance branch gives the Agent 60. Actual job policy, rounding, bonds and claims must be read separately. Gas, provider, hosting, independent review, maintenance and unwind remain unknown until priced. A repair allowance is additional; avoid double counting costs already included by an operator.
 
 Preview the full draft, then explicitly choose console handoff. If a console draft exists, download that exact draft and confirm replacement first. Open the existing console and use **Load saved draft**. File-mode users can download the request and review the operator path separately; local storage does not cross origins. A downloaded file is not a public specification URL. This Builder cannot fund, assign, vote, settle, reserve workers, grant authority or close the recorded A1–A5 HOLD.
