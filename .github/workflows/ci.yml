@@ -57,6 +57,10 @@ jobs:
         if: matrix.shard == 0
         run: npm run test:simulation
 
+      - name: SOVEREIGN valueless receipt integrity and accounting
+        if: matrix.shard == 0
+        run: node --test scripts/integrations/sovereign-testnet-receipt.test.mjs
+
       - name: Lint
         run: npm run lint
 

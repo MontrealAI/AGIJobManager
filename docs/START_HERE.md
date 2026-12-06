@@ -41,6 +41,7 @@ AGI Agents normally qualify through a name under `agent.agi.eth` or `alpha.agent
 | --- | --- | --- |
 | Prepare your first request | [English guided page](https://montrealai.github.io/AGIJobManager/employers/) or [page guidée en français](https://montrealai.github.io/AGIJobManager/fr/employers/) | An idea and a browser; no wallet or software installation to prepare |
 | Inspect a native Alpha transformation campaign | [v1.19.5 start guide](releases/v1.19.5/START_HERE.md), then [adapter contract](successor/TRANSFORMATIONAL_WORK.md) | Original public campaign, installed compatible native inspector and independently supplied expected runtime bindings; no wallet for inspection |
+| Inspect a SOVEREIGN Ω valueless Job campaign | [SOVEREIGN testnet evidence guide](OPERATIONS/SOVEREIGN_TESTNET.md) | Keyless replay receipt and its independently authenticated digest |
 | Post, perform or validate a job | [USDC console guide](ui/GENESIS_JOB_MAINNET_HTML_UI.md), then [participant guide](USERS.md) | A verified deployed manager, the correct wallet, USDC and ETH for gas |
 | See how a real job would proceed | [Genesis artwork worked example](examples/GENESIS_JOB_TODAY.md) | Read the participant steps, cost tables, review timing and recovery branches |
 | Deploy the software | [Launch checklist](LAUNCH_CHECKLIST.md), then [Hardhat guide](../hardhat/README.md) | Reviewed configuration, both recipients, intended owner and a testnet rehearsal |
