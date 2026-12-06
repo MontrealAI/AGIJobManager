@@ -13,7 +13,8 @@ mock-token liabilities. Ethereum deployment, wallet and USDC operations continue
 3. From the AGIJobManager checkout, inspect the output:
 
 ```sh
-npm run sovereign:receipt -- /absolute/path/to/native-stock-replay.json "$trusted_sha256"
+node scripts/integrations/sovereign-testnet-receipt.mjs \
+  /absolute/path/to/native-stock-replay.json "$trusted_sha256"
 ```
 
 The command checks the selected exact file and its accounting. The native replay verifies the certificates.

@@ -101,7 +101,7 @@ function readReceipt(path) {
 
 function main([path, sha256, ...rest]) {
   if (path === '--help') {
-    console.log('Usage: npm run sovereign:receipt -- native-stock-replay.json TRUSTED_SHA256');
+    console.log('Usage: node scripts/integrations/sovereign-testnet-receipt.mjs native-stock-replay.json TRUSTED_SHA256');
     return;
   }
   if (!path || !sha256 || rest.length) throw new Error('A receipt file and its trusted SHA-256 are required');

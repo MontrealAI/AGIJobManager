@@ -34,7 +34,6 @@
     "simulate:genesis": "npm --prefix hardhat run compile && node scripts/simulate-genesis-job.mjs",
     "docs:terms": "node scripts/docs/sync-protocol-terms.mjs",
     "settlement:status": "node scripts/ops/settlement-status.mjs",
-    "sovereign:receipt": "node scripts/integrations/sovereign-testnet-receipt.mjs",
     "economics:screen": "node scripts/economics/screen.cjs",
     "economics:lifecycle": "node scripts/economics/lifecycle.cjs",
     "economics:admission": "node scripts/economics/admission.cjs",
