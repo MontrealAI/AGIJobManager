@@ -39,7 +39,7 @@ jobs:
       automatic_publication: ${{ steps.published_source.outputs.authorized }}
       publication_source: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha || github.sha }}
     name: Build and check website
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -89,7 +89,9 @@ jobs:
         run: |
           npm run successor:test
           node --test scripts/successor/source-identity.test.mjs
-          python3 scripts/release/run-discovery-preservation.py --pages build/pages
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/release/manager-successor-source.py \
+            --source "$(git rev-parse HEAD)" \
+            --manifest-sha256 "$(sha256sum config/manager-successor-source-v1.json | cut -d' ' -f1)" --pages build/pages
       - name: Install browser test dependencies
         run: |
           npm ci

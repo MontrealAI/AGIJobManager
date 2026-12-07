@@ -1,0 +1,148 @@
+{
+  "schema": "manager.successor-source.v1",
+  "base": "d6acab622698e44254f78a5e0b7e1023c223457e",
+  "required": {
+    ".github/workflows/ci.yml": [
+      "100644",
+      "b45f0d4553dbb78cf5b60e9eeb5b25bb68a20df6"
+    ],
+    ".github/workflows/current-state-release.yml": [
+      "100644",
+      "6e84046806a84a04642593e8eda5776e1b2a80c4"
+    ],
+    ".github/workflows/discovery-lab-receiver.yml": [
+      "100644",
+      "71d2f9547887e4ccbbf705e0c25d236db8cc4360"
+    ],
+    ".github/workflows/mainnet-fork.yml": [
+      "100644",
+      "491c9fbb9efaf8a9c8523ed22400cf1e2db63e73"
+    ],
+    ".github/workflows/manager-successor-source.yml": [
+      "100644",
+      "143143b182e77125afebe5febcafcbb75226016f"
+    ],
+    ".github/workflows/pages.yml": [
+      "100644",
+      "4d415dfe0f5d7164d8499bee5291636895bc4bcc"
+    ],
+    ".github/workflows/ui.yml": [
+      "100644",
+      "9acb7ac401c68f17cef14a186b2bb8eca581545d"
+    ],
+    "docs/REFERENCE/VERSIONS.md": [
+      "100644",
+      "499a6aec1acd0ff6eee2666c2a42bac927432e20"
+    ],
+    "docs/qualification/mainnet-cutover-sovereign-toolchain-v1-expected.json": [
+      "100644",
+      "8e8c2cb7d52d7b57c0f7b6edf3d3ed73e47106d1"
+    ],
+    "hardhat/package-lock.json": [
+      "100644",
+      "9fd14577ba0d9eecd83d04342463341cde9e8c2f"
+    ],
+    "hardhat/package.json": [
+      "100644",
+      "2923cd48b06a594f11a9f16ce71e0b9bc34d1715"
+    ],
+    "package-lock.json": [
+      "100644",
+      "aea52821c3aa143154e4367b262f1bd1b94b55a6"
+    ],
+    "package.json": [
+      "100644",
+      "2ade25e11f3046ed473b25889a4180525ac2bc8c"
+    ],
+    "scripts/check-zod-backport-audit.cjs": [
+      "100644",
+      "efb439eb28d5c06826fd55075f0c6a053ba44c11"
+    ],
+    "scripts/release/manager-successor-source.py": [
+      "100644",
+      "11a181137585f32c9828ad308e470a7f88e1506b"
+    ],
+    "scripts/security/slither-reviewed-sovereign-toolchain-v1.json": [
+      "100644",
+      "799fe952809bc6616a06df1c17ec36c6568aff55"
+    ],
+    "scripts/security/test-slither-review.py": [
+      "100644",
+      "2cce33a2d12932d7b3867718d50a78497895d381"
+    ],
+    "scripts/security/verify-slither-review.py": [
+      "100755",
+      "cabbbbca3963c499c0868557ce6e0c330ec96e3b"
+    ],
+    "scripts/security/zod-audit-disposition.test.cjs": [
+      "100644",
+      "03e27c4f4ff274fcd95bfa1287cc0807e36d8422"
+    ],
+    "scripts/zod-toolchain-package-profile-v1.json": [
+      "100644",
+      "c0fdfaa14d213a4b6a5641110b6636192e7bfae7"
+    ],
+    "ui/package-lock.json": [
+      "100644",
+      "2cf441607761f63763b6e99dcd33ad6c321bead5"
+    ],
+    "ui/package.json": [
+      "100644",
+      "422e00f1f05f90ad43099e212843b99ce1c9a684"
+    ],
+    "ui/vendor/decode-uri-component/UPSTREAM.md": [
+      "100644",
+      "c587f1c4cf64431acdb82d3fa5c08f3b1ba64ae9"
+    ],
+    "ui/vendor/decode-uri-component/index.js": [
+      "100644",
+      "4dfca40730089d0b7a8ad9818bc918240ca8cb89"
+    ],
+    "ui/vendor/decode-uri-component/package.json": [
+      "100644",
+      "6161321b120a22a9580dc5c106eb3653877b7398"
+    ]
+  },
+  "companions": {
+    "nativeWork": {
+      "docs/successor/SOVEREIGN_TEST.md": [
+        "100644",
+        "b785fa96392093e9477d1a3b9acfdcde5506321e"
+      ],
+      "scripts/integrations/qualify_sovereign_work.py": [
+        "100644",
+        "cac6691aadf8278e04338d33aab8e594aadfe662"
+      ],
+      "scripts/integrations/sovereign_work.py": [
+        "100644",
+        "ed2a96f8010a520529cfa22e00055e80aa8f70fa"
+      ]
+    },
+    "nativeReceipts": {
+      ".github/workflows/sovereign-receipts-release.yml": [
+        "100644",
+        "d32e2cef005c28d94990b6f42f3bfc154a53ccbe"
+      ],
+      "config/manager-sovereign-receipts-v1.json": [
+        "100644",
+        "24eaac168492cd7f901730f96a16f90a31e613e9"
+      ],
+      "docs/OPERATIONS/SOVEREIGN_TESTNET.md": [
+        "100644",
+        "3dfdf39dea45de03b1521f649d8a9ed659ef6334"
+      ],
+      "scripts/integrations/sovereign-testnet-receipt.mjs": [
+        "100644",
+        "d6b8425f0da939eb4675c6e7eb641768acae5d08"
+      ],
+      "scripts/integrations/sovereign-testnet-receipt.test.mjs": [
+        "100644",
+        "106ee788bce80a9bf7274618299028a484086ad1"
+      ],
+      "scripts/release/sovereign-receipts-profile.py": [
+        "100644",
+        "632d5dca4d5b460c186fa558427408537eeb9ecd"
+      ]
+    }
+  }
+}

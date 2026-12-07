@@ -1,9 +1,9 @@
 {
   "name": "decode-uri-component",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "type": "module",
-  "description": "Unmodified upstream 0.5.0 decoder with a CommonJS adapter for older wallet SDK dependencies.",
+  "description": "Unmodified upstream 0.5.1 decoder with a CommonJS adapter for older wallet SDK dependencies.",
   "main": "./index.cjs",
   "exports": {
     "types": "./index.d.ts",
