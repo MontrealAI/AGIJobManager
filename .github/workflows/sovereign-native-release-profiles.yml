@@ -1,0 +1,196 @@
+name: SOVEREIGN native work profiles
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MANAGER_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+  ALPHA_SOURCE: 1e1119a5d5ebfe31dda76c70d5d3310e8d6800dc
+  FLEET_SOURCE: ba4a94d40caa2fc0b498097fe7f0fe5ffbeb674b
+  JOBS_SOURCE: 4727c64efccf0461cbc04c6f28e501f80de69566
+  JOBS_ARCHIVE_SHA: 010e984cd292827f85137204aefa3d20b7b78b988a34302edbc9531d4aecc3fd
+  JOBS_ARCHIVE_URL: https://raw.githubusercontent.com/MontrealAI/AGIJobsv0/69d3b8d44ebd6aa4269d5195d72c327ce3622b26/evidence/native-work-orders/4727c64efccf/AGIJobs-SOVEREIGN-Work-Orders-1.2.0.zip
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  qualify:
+    name: Installed wallet and native work (${{ matrix.release }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - release: rc12
+            tag: sovereign-testnet-v0.1.0-rc.12
+            source: 86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa
+            wheel: 42e11f9d8785177619185d01a7aae1ece285920780accd10e08af76060533e39
+          - release: rc13
+            tag: sovereign-testnet-v0.1.0-rc.13
+            source: 8aa36391db8cadd0fc80e74527261f6de66e31f9
+            wheel: 546d503338fc85fbc708fac860fb5c3200ec84e320d9cd40a20f8e56439eb5de
+    env:
+      FOUNDATION_RELEASE: ${{ matrix.release }}
+      FOUNDATION_TAG: ${{ matrix.tag }}
+      FOUNDATION_SOURCE: ${{ matrix.source }}
+      WHEEL_SHA: ${{ matrix.wheel }}
+    steps:
+      - name: Install the qualified native runtime
+        run: |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends ca-certificates curl git libseccomp2 libsodium23 openssl
+          openssl list -signature-algorithms > "$RUNNER_TEMP/signature-algorithms"
+          grep -F 'ML-DSA-65' "$RUNNER_TEMP/signature-algorithms"
+          grep -F 'SLH-DSA-SHA2-128f' "$RUNNER_TEMP/signature-algorithms"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.MANAGER_SOURCE }}
+          path: manager
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: MontrealAI/AGI-Alpha-Agent-v0
+          ref: ${{ env.ALPHA_SOURCE }}
+          path: alpha
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: MontrealAI/AGI-Fleet-Linux
+          ref: ${{ env.FLEET_SOURCE }}
+          path: fleet
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Verify the application sources and install the published packages
+        run: |
+          set -euo pipefail
+          for pair in "manager:$MANAGER_SOURCE" "alpha:$ALPHA_SOURCE" "fleet:$FLEET_SOURCE"; do
+            dir="$GITHUB_WORKSPACE/${pair%%:*}"
+            test "$(git -c safe.directory="$dir" -C "$dir" rev-parse HEAD)" = "${pair#*:}"
+            test -z "$(git -c safe.directory="$dir" -C "$dir" status --porcelain)"
+          done
+          cd "$RUNNER_TEMP"
+          wheel=cryptogenesis_omega-0.1.0-py3-none-any.whl
+          curl --fail --location --silent --show-error --retry 3 --output "$wheel" \
+            "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/$FOUNDATION_TAG/$wheel"
+          curl --fail --location --silent --show-error --retry 3 --output jobs.zip "$JOBS_ARCHIVE_URL"
+          echo "$WHEEL_SHA  $wheel" | sha256sum --check --strict
+          echo "$JOBS_ARCHIVE_SHA  jobs.zip" | sha256sum --check --strict
+          python -m zipfile -e jobs.zip jobs
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          job = json.loads(Path("jobs/SOURCE.json").read_bytes())
+          if (job["source"], job["version"], job["authority"]) != (os.environ["JOBS_SOURCE"], "1.2.0", "none"):
+              raise SystemExit("Installed Work Orders has unexpected provenance or authority")
+          PY
+          python -m venv wallet
+          echo 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' > compute.txt
+          wallet/bin/python -m pip install --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes -r compute.txt
+          wallet/bin/python -m pip install --disable-pip-version-check --no-index --no-deps "$wheel"
+          wallet/bin/python -m pip check
+          npm ci --prefix "$GITHUB_WORKSPACE/fleet/fleet" --omit=dev --ignore-scripts --no-audit --no-fund
+      - name: Exercise both settlements, cancellation and independent agreement-source verification
+        working-directory: manager
+        run: |
+          set -euo pipefail
+          py="$RUNNER_TEMP/wallet/bin/python"
+          python_flags=(-B)
+          if [[ "$FOUNDATION_RELEASE" = rc13 ]]; then
+            python_flags+=(-X pycache_prefix=/dev/null)
+            # Verify the direct API also fails closed when another caller imported the wallet first.
+            (cd scripts/integrations && "$py" -B - <<'PYCODE'
+          import os
+          import cryptogenesis.codec
+          from sovereign_foundation_release import verify_foundation_release
+          try:
+              verify_foundation_release("rc13", os.environ["FOUNDATION_SOURCE"])
+          except ValueError as exc:
+              if "cach" not in str(exc).lower():
+                  raise
+          else:
+              raise SystemExit("An ordinary preloaded wallet was accepted as authenticated RC.13")
+          PYCODE
+            )
+          fi
+          "$py" "${python_flags[@]}" scripts/integrations/test_sovereign_foundation_release.py -v
+          mkdir -p "$RUNNER_TEMP/evidence"
+          args=(--alpha "$GITHUB_WORKSPACE/alpha" --fleet "$GITHUB_WORKSPACE/fleet" --jobs "$RUNNER_TEMP/jobs")
+          if [[ "$FOUNDATION_RELEASE" = rc12 ]]; then
+            if "$py" -B scripts/integrations/qualify_sovereign_work.py --foundation-release rc13 \
+              --trusted-source 8aa36391db8cadd0fc80e74527261f6de66e31f9 "${args[@]}" 2> "$RUNNER_TEMP/mixed-wallet"; then
+              echo "An RC.12 runtime authenticated itself as RC.13" >&2
+              exit 1
+            fi
+            grep -F 'installed wallet payload differs from the official RC.13 release' "$RUNNER_TEMP/mixed-wallet"
+            "$py" -B scripts/integrations/qualify_sovereign_work.py "${args[@]}" > "$RUNNER_TEMP/legacy.json"
+          fi
+          "$py" "${python_flags[@]}" scripts/integrations/qualify_sovereign_work.py --foundation-release "$FOUNDATION_RELEASE" \
+            --trusted-source "$FOUNDATION_SOURCE" "${args[@]}" --public-evidence "$RUNNER_TEMP/evidence/public-proofs.zip" \
+            > "$RUNNER_TEMP/evidence/manager-report.json"
+      - name: Bind the public results to their installed sources and exact workflow attempt
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          python - <<'PY'
+          import hashlib, json, os, zipfile
+          from pathlib import Path
+          env = os.environ
+          root = Path("evidence")
+          report = json.loads((root / "manager-report.json").read_bytes())
+          def check_rows(result):
+              return [(r["route"], r["result"], r["blocks"], r.get("paid", r.get("refund"))) for r in result]
+          wanted = [("native-jobs-v1", "settled", 5, 11), ("native-jobs-sponsor-bound-v1", "settled", 5, 11),
+                    ("native-jobs-sponsor-bound-v1", "refunded", 2, 11)]
+          if check_rows(report["results"]) != wanted:
+              raise SystemExit("Expected two distinct 5-block settlements and a 2-block refund")
+          if env["FOUNDATION_RELEASE"] == "rc12":
+              legacy = json.loads(Path("legacy.json").read_bytes())
+              if set(legacy) != {"scope", "results"} or check_rows(legacy["results"]) != wanted:
+                  raise SystemExit("The original invocation or its economic result changed")
+          else:
+              foundation = report["foundation"]
+              if foundation["wheelSha256"] != env["WHEEL_SHA"] or foundation["installedWalletMembers"] != 810:
+                  raise SystemExit("The exact installed RC.13 wallet did not verify")
+          if report["foundation"]["source"] != env["FOUNDATION_SOURCE"] or any(
+                  row["agreementSource"] != env["FOUNDATION_SOURCE"] or row["oppositeProfileRefused"] is not True
+                  for row in report["results"]):
+              raise SystemExit("Economic evidence does not establish independent source selection")
+          archive = root / "public-proofs.zip"
+          catalog = {"work-order.json", "replay-report.json", "cancellation/refund-certificate.json"}
+          for route, count in (("legacy", 5), ("bound", 5), ("cancellation", 2)):
+              catalog.update(f"{route}/{name}" for name in ("history/genesis.json", "job.json", "references.json", "proof.json"))
+              catalog.update(f"{route}/history/seals/{height:08}.json" for height in range(1, count + 1))
+          with zipfile.ZipFile(archive) as z:
+              if z.testzip() or len(z.infolist()) != len(catalog) or set(z.namelist()) != catalog:
+                  raise SystemExit("The public proof archive differs from its exact twelve-seal catalog")
+              if json.loads(z.read("replay-report.json")) != report:
+                  raise SystemExit("The archived and published Manager reports disagree")
+          provenance = {k: env[k] for k in ("MANAGER_SOURCE", "ALPHA_SOURCE", "FLEET_SOURCE", "JOBS_SOURCE",
+                      "JOBS_ARCHIVE_SHA", "JOBS_ARCHIVE_URL", "FOUNDATION_RELEASE", "FOUNDATION_TAG",
+                      "FOUNDATION_SOURCE", "WHEEL_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT")}
+          for file in (archive, root / "manager-report.json"):
+              provenance[file.name] = hashlib.sha256(file.read_bytes()).hexdigest()
+          (root / "provenance.json").write_text(json.dumps(provenance, indent=2, sort_keys=True) + "\n")
+          expected = {"public-proofs.zip", "manager-report.json", "provenance.json"}
+          if {p.name for p in root.iterdir() if p.is_file() and not p.is_symlink()} != expected or len(list(root.iterdir())) != 3:
+              raise SystemExit("Upload directory differs from the verified public artifact catalog")
+          PY
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: manager-native-work-${{ matrix.release }}-${{ env.MANAGER_SOURCE }}
+          path: ${{ runner.temp }}/evidence/
+          if-no-files-found: error
