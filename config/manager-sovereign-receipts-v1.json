@@ -1,0 +1,18 @@
+{
+  "schema": "agijobmanager/sovereign-receipts/v1",
+  "repository": "MontrealAI/AGIJobManager",
+  "profile": "manager-sovereign-receipts-v1",
+  "version": "1.0.0",
+  "baseCommit": "d6acab622698e44254f78a5e0b7e1023c223457e",
+  "baseTree": "d076fbe81b6b042cd2f6098bdc709d8096361d08",
+  "historicalProfileSha256": {
+    "config/manager-discovery-release-v1.json": "d01d2a95d9422388775b36bf781cb73b661bcad7b65ac6066566a20b779b52db",
+    "scripts/release/discovery-release-profile.py": "263bf2baea438518ed674bafbe99e2164b65c107c74f5732274d6580ee85f563"
+  },
+  "files": {
+    "LICENSE": "4827c1af7eacb8f5941bd6867e74293d5f0c3a1360a567f65cfcf264c6c04a25",
+    "docs/OPERATIONS/SOVEREIGN_TESTNET.md": "e4c875303df3ef8610f0281865500e96f97f065888ba88c63626925d489cc90b",
+    "scripts/integrations/sovereign-testnet-receipt.mjs": "1401850957c5a703b02a0a21d984d8fe4bea056b2a42ffe2f732c3a94f42cba6",
+    "scripts/integrations/sovereign-testnet-receipt.test.mjs": "0b3aa594f42570875c816216302c3f4cdb221b1551def22cc216522e7de190a6"
+  }
+}

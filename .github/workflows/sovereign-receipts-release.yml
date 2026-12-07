@@ -1,0 +1,90 @@
+name: SOVEREIGN TEST receipt package
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/sovereign-receipts-release.yml
+      - config/manager-sovereign-receipts-v1.json
+      - docs/OPERATIONS/SOVEREIGN_TESTNET.md
+      - scripts/integrations/sovereign-testnet-receipt*.mjs
+      - scripts/release/sovereign-receipts-profile.py
+  push:
+    branches: [main]
+    paths:
+      - config/manager-sovereign-receipts-v1.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  receipt-package:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE_COMMIT }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Select the exact package source and verify any integrated Manager source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          package_source="$SOURCE_COMMIT"
+          if test -f config/manager-successor-source-v1.json; then
+            receipt_dir="$RUNNER_TEMP/sovereign-receipts"
+            mkdir -p "$receipt_dir"
+            checksum=984092df63d5846d35b05843d863e351f521f668c0af33ac6f210ee0f2c51284
+            echo "$checksum  scripts/release/manager-successor-source.py" | sha256sum --check --status
+            export PYTHONDONTWRITEBYTECODE=1
+            python3 scripts/release/manager-successor-source.py --source "$SOURCE_COMMIT" \
+              --manifest-sha256 "$(sha256sum config/manager-successor-source-v1.json | cut -d' ' -f1)" \
+              > "$receipt_dir/integrated-source.json"
+            python3 - "$receipt_dir/integrated-source.json" <<'PYTHON'
+          import json, os, sys
+          with open(sys.argv[1], encoding='utf-8') as f:
+              receipt = json.load(f)
+          if receipt['sourceCommit'] != os.environ['SOURCE_COMMIT'] or 'nativeReceipts' not in receipt['includedCompanions']:
+              raise SystemExit('The verified integration does not include the complete receipt package')
+          PYTHON
+            package_source=81d9490a2da3cf59f8634ab247c158ffbe26fda3
+            git fetch --no-tags origin "$package_source"
+            git diff --exit-code "$package_source" "$SOURCE_COMMIT" -- LICENSE docs/OPERATIONS/SOVEREIGN_TESTNET.md \
+              config/manager-sovereign-receipts-v1.json scripts/integrations/sovereign-testnet-receipt{,.test}.mjs \
+              scripts/release/{release_common.py,sovereign-receipts-profile.py}
+            git -c advice.detachedHead=false checkout --quiet --detach "$package_source"
+          fi
+          echo "PACKAGE_SOURCE=$package_source" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 22.23.2
+      - name: Build and verify the exact receipt package
+        run: |
+          set -euo pipefail
+          manifest_sha=$(sha256sum config/manager-sovereign-receipts-v1.json | cut -d' ' -f1)
+          mkdir -p "$RUNNER_TEMP/sovereign-receipts"
+          asset="$RUNNER_TEMP/sovereign-receipts/AGIJobManager-SOVEREIGN-Receipts-1.0.0.zip"
+          profile=(python3 -I scripts/release/sovereign-receipts-profile.py --source "$PACKAGE_SOURCE" --manifest-sha256 "$manifest_sha")
+          "${profile[@]}" build "$asset" > "$RUNNER_TEMP/sovereign-receipts/qualification.json"
+          archive_sha=$(sha256sum "$asset" | cut -d' ' -f1)
+          "${profile[@]}" verify "$asset" --archive-sha256 "$archive_sha"
+          python3 -m zipfile -e "$asset" "$RUNNER_TEMP/sovereign-receipts-installed"
+          cd "$RUNNER_TEMP/sovereign-receipts-installed"
+          node --test scripts/integrations/sovereign-testnet-receipt.test.mjs
+          node scripts/integrations/sovereign-testnet-receipt.mjs --help
+      - name: Attest the selected main source and package
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: ${{ runner.temp }}/sovereign-receipts/*
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: manager-sovereign-receipts-1.0.0-${{ env.SOURCE_COMMIT }}
+          path: ${{ runner.temp }}/sovereign-receipts/
+          if-no-files-found: error
