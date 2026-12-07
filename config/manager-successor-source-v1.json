@@ -8,11 +8,11 @@
     ],
     ".github/workflows/current-state-release.yml": [
       "100644",
-      "c54982e0e7925dca2c2b1bae92aedc1f581a1a85"
+      "6e84046806a84a04642593e8eda5776e1b2a80c4"
     ],
     ".github/workflows/discovery-lab-receiver.yml": [
       "100644",
-      "21a29a089af4d627cb29d9c667e37fa0db18e672"
+      "71d2f9547887e4ccbbf705e0c25d236db8cc4360"
     ],
     ".github/workflows/manager-successor-source.yml": [
       "100644",

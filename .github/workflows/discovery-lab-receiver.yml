@@ -57,6 +57,7 @@ jobs:
           EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
+          set -euo pipefail
           python3 scripts/release/manager-successor-source.py --source "$EXPECTED_COMMIT" \
             --manifest-sha256 "$(sha256sum config/manager-successor-source-v1.json | cut -d' ' -f1)" \
             | tee "$RUNNER_TEMP/manager-successor-source.json"
