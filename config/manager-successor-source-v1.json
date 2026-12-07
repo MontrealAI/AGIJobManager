@@ -36,7 +36,7 @@
     ],
     "docs/OPERATIONS/SOVEREIGN_RECEIPTS_PUBLICATION.md": [
       "100644",
-      "b447548da4532b5f22f09079f141703f9de67fcb"
+      "fbc45a11062ced4a8943b56c46067f830282573e"
     ],
     "docs/REFERENCE/VERSIONS.md": [
       "100644",
@@ -139,7 +139,7 @@
       ],
       "scripts/integrations/sovereign_foundation_release.py": [
         "100644",
-        "9d03eb251a3beb2736338bffd21498e383c9cfd4"
+        "0fc7e6423baeea0b6244238f75265de2a95eb309"
       ],
       "scripts/integrations/sovereign_work.py": [
         "100644",
@@ -147,7 +147,7 @@
       ],
       "scripts/integrations/test_sovereign_foundation_release.py": [
         "100644",
-        "db91b6e9e26af08eed436f08d619984d6428ef84"
+        "b8272365fb8b8c858c6f8fd89f3d042f5445c3f7"
       ]
     },
     "nativeReceipts": {
