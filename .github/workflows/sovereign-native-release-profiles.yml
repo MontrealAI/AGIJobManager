@@ -185,12 +185,12 @@ jobs:
           for file in (archive, root / "manager-report.json"):
               provenance[file.name] = hashlib.sha256(file.read_bytes()).hexdigest()
           (root / "provenance.json").write_text(json.dumps(provenance, indent=2, sort_keys=True) + "\n")
+          expected = {"public-proofs.zip", "manager-report.json", "provenance.json"}
+          if {p.name for p in root.iterdir() if p.is_file() and not p.is_symlink()} != expected or len(list(root.iterdir())) != 3:
+              raise SystemExit("Upload directory differs from the verified public artifact catalog")
           PY
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: manager-native-work-${{ matrix.release }}-${{ env.MANAGER_SOURCE }}
-          path: |
-            ${{ runner.temp }}/evidence/public-proofs.zip
-            ${{ runner.temp }}/evidence/manager-report.json
-            ${{ runner.temp }}/evidence/provenance.json
+          path: ${{ runner.temp }}/evidence/
           if-no-files-found: error

@@ -127,7 +127,7 @@
     "nativeWork": {
       ".github/workflows/sovereign-native-release-profiles.yml": [
         "100644",
-        "e5eb8699af4373306d3ec4783cbc4d0c4ca1c1a4"
+        "502bee881fab36f93f9f82953915453c604ceb83"
       ],
       "docs/successor/SOVEREIGN_TEST.md": [
         "100644",
