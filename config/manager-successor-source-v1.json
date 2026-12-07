@@ -38,6 +38,10 @@
       "100644",
       "8e8c2cb7d52d7b57c0f7b6edf3d3ed73e47106d1"
     ],
+    "docs/ui/VERSIONS.md": [
+      "100644",
+      "ce1d7500787f38ae46d8da5eeb2576f2ca925861"
+    ],
     "hardhat/package-lock.json": [
       "100644",
       "9fd14577ba0d9eecd83d04342463341cde9e8c2f"
