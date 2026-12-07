@@ -14,6 +14,10 @@
       "100644",
       "71d2f9547887e4ccbbf705e0c25d236db8cc4360"
     ],
+    ".github/workflows/mainnet-fork.yml": [
+      "100644",
+      "491c9fbb9efaf8a9c8523ed22400cf1e2db63e73"
+    ],
     ".github/workflows/manager-successor-source.yml": [
       "100644",
       "143143b182e77125afebe5febcafcbb75226016f"
@@ -29,6 +33,10 @@
     "docs/REFERENCE/VERSIONS.md": [
       "100644",
       "499a6aec1acd0ff6eee2666c2a42bac927432e20"
+    ],
+    "docs/qualification/mainnet-cutover-sovereign-toolchain-v1-expected.json": [
+      "100644",
+      "8e8c2cb7d52d7b57c0f7b6edf3d3ed73e47106d1"
     ],
     "hardhat/package-lock.json": [
       "100644",
