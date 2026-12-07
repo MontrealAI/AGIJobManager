@@ -9,6 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE = ROOT / "scripts/security/slither-reviewed-findings-v1.20.2.json"
+TOOLCHAIN_REVIEW = BASELINE.with_name("slither-reviewed-sovereign-toolchain-v1.json")
+TOOLCHAIN_REVIEW_SHA256 = "6eff3bef29d0c77c7b2045a3435610002e56fb16e8c1c649c1e3e7fc29f12003"
+TOOLCHAIN_LOCKS = {"package-lock.json", "hardhat/package-lock.json"}
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 
 
@@ -73,9 +76,18 @@ def verify(output_dir):
     })
     if not isinstance(baseline.get("source_sha256"), dict) or sources != set(baseline["source_sha256"]):
         raise ValueError("The production source/configuration file set changed; repeat the review")
-    changed = [name for name in sorted(sources) if sha256(ROOT / name) != baseline["source_sha256"][name]]
-    if changed:
-        raise ValueError("Reviewed source changed: " + ", ".join(changed))
+    actual_sources = {name: sha256(ROOT / name) for name in sources}
+    changed = {name for name in sources if actual_sources[name] != baseline["source_sha256"][name]}
+    successor = None
+    if changed == TOOLCHAIN_LOCKS:
+        if sha256(TOOLCHAIN_REVIEW) != TOOLCHAIN_REVIEW_SHA256:
+            raise ValueError("Successor Slither review record changed")
+        successor = load_object(TOOLCHAIN_REVIEW)
+        if (successor["predecessorReviewSha256"] != sha256(BASELINE)
+                or successor["selectedLockSha256"] != {name: actual_sources[name] for name in changed}):
+            raise ValueError("Successor Slither review requires the selected historical review and dependency locks")
+    elif changed:
+        raise ValueError("Reviewed source changed: " + ", ".join(sorted(changed)))
     total = 0
     for name, expected in baseline["reports"].items():
         if not isinstance(expected, list):
@@ -107,9 +119,16 @@ def verify(output_dir):
             removed = sorted(set(reviewed) - set(actual))
             changed = sorted(key for key in set(actual) & set(reviewed) if actual[key] != reviewed[key])
             raise ValueError(f"{name}: review required; new={added}, removed={removed}, changed={changed}")
+        if successor:
+            rows = sorted([[item[key] for key in ("id", "check", "impact", "confidence", "description")]
+                           for item in findings])
+            digest = hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+            if {"entries": len(rows), "findingRowsSha256": digest.hexdigest()} != successor["qualification"]["reports"][name]:
+                raise ValueError(f"{name}: findings differ from the qualified successor scan")
         total += len(findings)
         print(f"{name}: {len(findings)} findings match the individually reviewed baseline")
-    print(f"Extended static-analysis review verified ({total} report entries; source hashes unchanged)")
+    edition = "SOVEREIGN toolchain" if successor else "historical baseline"
+    print(f"Extended static-analysis review verified ({total} report entries; exact {edition} inputs)")
 
 
 if __name__ == "__main__":

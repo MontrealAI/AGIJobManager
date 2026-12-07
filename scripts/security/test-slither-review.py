@@ -9,6 +9,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -91,6 +92,44 @@ class ReviewGateTests(unittest.TestCase):
                 path.write_text(original + "changed")
                 self.rejects()
                 path.write_text(original)
+
+    def test_successor_requires_exact_lock_pair_baseline_and_scan_rows(self):
+        self.finding["description"] = "Reviewed description"
+        for report_name in self.baseline["reports"]:
+            self.baseline["reports"][report_name][0]["description"] = self.finding["description"]
+            path = self.out / report_name
+            data = json.loads(path.read_text())
+            data["results"]["detectors"] = [self.finding]
+            path.write_text(json.dumps(data))
+        self.write_baseline()
+        row = [[self.finding[k] for k in ("id", "check", "impact", "confidence", "description")]]
+        row_hash = hashlib.sha256(json.dumps(row, separators=(",", ":")).encode()).hexdigest()
+        for name in REVIEW.TOOLCHAIN_LOCKS:
+            (self.root / name).write_text("reviewed successor lock")
+        profile = {
+            "predecessorReviewSha256": REVIEW.sha256(REVIEW.BASELINE),
+            "selectedLockSha256": {name: REVIEW.sha256(self.root / name) for name in REVIEW.TOOLCHAIN_LOCKS},
+            "qualification": {"reports": {name: {"entries": 1, "findingRowsSha256": row_hash}
+                                          for name in self.baseline["reports"]}},
+        }
+        record = self.root / "successor.json"
+        record.write_text(json.dumps(profile))
+        with patch.object(REVIEW, "TOOLCHAIN_REVIEW", record), patch.object(REVIEW, "TOOLCHAIN_REVIEW_SHA256", REVIEW.sha256(record)):
+            self.verify()
+            report = self.out / "slither-all.json"
+            original = report.read_text()
+            report.write_text(original.replace("Reviewed description", "Unreviewed description"))
+            self.rejects()
+            report.write_text(original)
+            lock = self.root / "package-lock.json"
+            lock.write_text("isolated gate test fixture\n")
+            self.rejects()
+            lock.write_text("reviewed successor lock")
+            REVIEW.BASELINE.write_text(REVIEW.BASELINE.read_text() + "\n")
+            self.rejects()
+            self.write_baseline()
+            record.write_text(record.read_text() + "\n")
+            self.rejects()
 
     def test_rejects_added_production_source(self):
         (self.root / "contracts/latest.sol").write_text("new production source")

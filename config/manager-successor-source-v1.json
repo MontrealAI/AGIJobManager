@@ -26,6 +26,10 @@
       "100644",
       "9acb7ac401c68f17cef14a186b2bb8eca581545d"
     ],
+    "docs/REFERENCE/VERSIONS.md": [
+      "100644",
+      "499a6aec1acd0ff6eee2666c2a42bac927432e20"
+    ],
     "hardhat/package-lock.json": [
       "100644",
       "9fd14577ba0d9eecd83d04342463341cde9e8c2f"
@@ -49,6 +53,18 @@
     "scripts/release/manager-successor-source.py": [
       "100644",
       "11a181137585f32c9828ad308e470a7f88e1506b"
+    ],
+    "scripts/security/slither-reviewed-sovereign-toolchain-v1.json": [
+      "100644",
+      "799fe952809bc6616a06df1c17ec36c6568aff55"
+    ],
+    "scripts/security/test-slither-review.py": [
+      "100644",
+      "2cce33a2d12932d7b3867718d50a78497895d381"
+    ],
+    "scripts/security/verify-slither-review.py": [
+      "100755",
+      "cabbbbca3963c499c0868557ce6e0c330ec96e3b"
     ],
     "scripts/security/zod-audit-disposition.test.cjs": [
       "100644",
