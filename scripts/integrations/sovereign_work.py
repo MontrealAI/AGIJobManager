@@ -11,12 +11,12 @@ from cryptogenesis.codec import MAX_INT, digest, loads
 from cryptogenesis.wallet import read_json, write_json
 from cryptogenesis.wallet_storage import regular_fd
 from sovereign_compute import frontier_capture as capture, native_jobs
+from sovereign_foundation_release import RC12_SOURCE, verify_foundation_release
 
 
 ORDER_SCHEMA = "agijobsv0.sovereign-work-order.v1"
 JOB_SCHEMA = "agijobmanager.sovereign-test-job.v1"
 PACKET_SCHEMA = "agijobmanager.sovereign-private-delivery.v1"
-RC12_SOURCE = "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa"
 SHA256 = re.compile(r"[0-9a-f]{64}")
 ROLES = ("sponsor", "worker", "reviewer", "arbiter")
 LIMIT = 32_000
@@ -88,14 +88,19 @@ def opportunity_revision(order_raw, order):
     return opportunity, revision
 
 
-def create_job(ledger, order_raw, terms):
+def create_job(ledger, order_raw, terms, *, foundation_release="rc12", trusted_source=None):
+    source = verify_foundation_release(foundation_release, trusted_source)["source"]
+    return _create_job(ledger, order_raw, terms, source)
+
+
+def _create_job(ledger, order_raw, terms, source):
     fields(terms, "workOrderSha256", "chainId", *ROLES, "amount", "expires", "policy", "rights")
     order = order_details(order_raw)
     require(terms["workOrderSha256"] == sha256(order_raw) and terms["chainId"] == ledger.chain_id,
             "reviewed work order or TEST chain differs from sponsor terms")
     opportunity, revision = opportunity_revision(order_raw, order)
     agreement = {
-        "schema": capture.AGREEMENT, "route": agreement_route(ledger), "source": RC12_SOURCE,
+        "schema": capture.AGREEMENT, "route": agreement_route(ledger), "source": source,
         "chain_id": ledger.chain_id, "opportunity": opportunity, "revision": revision,
         "reward_class": "FC-I", "milestone": "work-order-v1", **{role: terms[role] for role in ROLES},
         "amount": exact_integer(terms["amount"]), "expires": exact_integer(terms["expires"]),
@@ -107,7 +112,12 @@ def create_job(ledger, order_raw, terms):
             "policy": terms["policy"], "rights": terms["rights"]}
 
 
-def checked_job(ledger, order_raw, job):
+def checked_job(ledger, order_raw, job, *, foundation_release="rc12", trusted_source=None):
+    source = verify_foundation_release(foundation_release, trusted_source)["source"]
+    return _checked_job(ledger, order_raw, job, source)
+
+
+def _checked_job(ledger, order_raw, job, source):
     fields(job, "schema", "workOrderSha256", "agreement", "policy", "rights")
     order = order_details(order_raw)
     agreement = job["agreement"]
@@ -118,7 +128,7 @@ def checked_job(ledger, order_raw, job):
         "amount": str(agreement["amount"]), "expires": str(agreement["expires"]),
         "policy": job["policy"], "rights": job["rights"],
     }
-    require(create_job(ledger, order_raw, terms) == job, "job differs from the sealed work order or TEST profile")
+    require(_create_job(ledger, order_raw, terms, source) == job, "job differs from the sealed work order or TEST profile")
     return order, agreement
 
 
@@ -148,8 +158,8 @@ def delivery_evidence(agreement, order_raw, order, manifest_raw):
     }
 
 
-def open_delivery(ledger, order_raw, job, manifest_raw):
-    order, agreement = checked_job(ledger, order_raw, job)
+def open_delivery(ledger, order_raw, job, manifest_raw, *, foundation_release="rc12", trusted_source=None):
+    order, agreement = checked_job(ledger, order_raw, job, foundation_release=foundation_release, trusted_source=trusted_source)
     evidence = delivery_evidence(agreement, order_raw, order, manifest_raw)
     salt = capture.new_salt()
     # The native transition checks both the funded state and the exact submission before a packet is written.
@@ -167,8 +177,8 @@ def disclosure(agreement, order_raw, order, packet):
     return {"evidence": packet["evidence"], "salt": packet["salt"]}
 
 
-def review_verdict(ledger, order_raw, job, packet, review_raw, approve):
-    order, agreement = checked_job(ledger, order_raw, job)
+def review_verdict(ledger, order_raw, job, packet, review_raw, approve, *, foundation_release="rc12", trusted_source=None):
+    order, agreement = checked_job(ledger, order_raw, job, foundation_release=foundation_release, trusted_source=trusted_source)
     evidence = disclosure(agreement, order_raw, order, packet)
     review = integration_document(review_raw)
     manifest_raw = packet["manifest"].encode("ascii")
@@ -192,25 +202,28 @@ def review_verdict(ledger, order_raw, job, packet, review_raw, approve):
     return verdict
 
 
-def prepare_phase(ledger, order_raw, job, phase, *, packet=None, verdict=None, challenge=None, actor=None):
-    order, agreement = checked_job(ledger, order_raw, job)
+def prepare_phase(ledger, order_raw, job, phase, *, packet=None, verdict=None, challenge=None, actor=None,
+                  foundation_release="rc12", trusted_source=None):
+    order, agreement = checked_job(ledger, order_raw, job, foundation_release=foundation_release, trusted_source=trusted_source)
     require((packet is not None) == (phase in ("submit", "review", "accept")), "use the saved packet for delivery phases")
     require((verdict is not None) == (phase in ("review", "accept")), "use the saved explicit verdict for review or acceptance")
     evidence = {} if packet is None else disclosure(agreement, order_raw, order, packet)
     return capture.prepare(ledger, agreement, phase, **evidence, verdict=verdict, challenge=challenge, actor=actor)
 
 
-def prove_resolution(history, head, order_raw, job, references, *, packet=None, verdict=None, challenge=None):
-    order, agreement = checked_job(history.ledger, order_raw, job)
+def prove_resolution(history, head, order_raw, job, references, *, packet=None, verdict=None, challenge=None,
+                     foundation_release="rc12", trusted_source=None):
+    source = verify_foundation_release(foundation_release, trusted_source)["source"]
+    order, agreement = _checked_job(history.ledger, order_raw, job, source)
     if packet is None:
         require(verdict is None and challenge is None, "a refund opening requires transaction references only")
-        certificate = capture.refund_certificate(history, head, RC12_SOURCE, agreement, references)
+        certificate = capture.refund_certificate(history, head, source, agreement, references)
     else:
         require(verdict is not None, "settlement verification requires the exact accepted verdict")
         evidence = disclosure(agreement, order_raw, order, packet)
         certificate = capture.certificate(history, agreement, **evidence, verdict=verdict,
                                           transactions=references, challenge=challenge)
-    return capture.verify(history, head, RC12_SOURCE, certificate, policy=job["policy"], rights=job["rights"])
+    return capture.verify(history, head, source, certificate, policy=job["policy"], rights=job["rights"])
 
 
 def read_bytes(path):
@@ -222,12 +235,18 @@ def read_bytes(path):
     return raw
 
 
+def add_profile_options(parser):
+    parser.add_argument("--foundation-release", choices=("rc12", "rc13"), default="rc12")
+    parser.add_argument("--trusted-source", help="independently selected native agreement source (required for RC.13)")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--history", required=True, type=Path)
     parser.add_argument("--head", required=True, type=Path, help="independently retained native checkpoint")
     parser.add_argument("--order", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path, help="new mode-0600 JSON file")
+    add_profile_options(parser)
     commands = parser.add_subparsers(dest="command", required=True)
     create = commands.add_parser("create")
     create.add_argument("terms", type=Path)
@@ -251,6 +270,7 @@ def main(argv=None):
         action.add_argument("--verdict", type=Path)
         action.add_argument("--challenge")
     args = parser.parse_args(argv)
+    profile = {"foundation_release": args.foundation_release, "trusted_source": args.trusted_source}
     try:
         require("financial_authority" not in read_json(args.history / "genesis.json"), "valueless TEST only")
         head = read_json(args.head)
@@ -260,21 +280,21 @@ def main(argv=None):
             ledger = test_ledger(history.ledger)
             job = read_json(args.job) if args.command != "create" else None
             if args.command == "create":
-                result = create_job(ledger, order, read_json(args.terms))
+                result = create_job(ledger, order, read_json(args.terms), **profile)
             elif args.command == "open":
-                result = open_delivery(ledger, order, job, read_bytes(args.manifest))
+                result = open_delivery(ledger, order, job, read_bytes(args.manifest), **profile)
             elif args.command == "verdict":
                 result = review_verdict(ledger, order, job, read_json(args.packet),
-                                        read_bytes(args.report), args.decision == "approve")
+                                        read_bytes(args.report), args.decision == "approve", **profile)
             else:
                 packet = read_json(args.packet) if args.packet else None
                 verdict = read_json(args.verdict) if args.verdict else None
                 if args.command == "prepare":
                     result = prepare_phase(ledger, order, job, args.phase, packet=packet, verdict=verdict,
-                                           challenge=args.challenge, actor=args.actor)
+                                           challenge=args.challenge, actor=args.actor, **profile)
                 else:
                     result = prove_resolution(history, head, order, job, read_json(args.references),
-                                              packet=packet, verdict=verdict, challenge=args.challenge)
+                                              packet=packet, verdict=verdict, challenge=args.challenge, **profile)
             write_json(args.out, result)
         finally:
             history.close()

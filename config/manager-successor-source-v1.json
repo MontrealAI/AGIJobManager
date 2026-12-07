@@ -36,7 +36,7 @@
     ],
     "docs/OPERATIONS/SOVEREIGN_RECEIPTS_PUBLICATION.md": [
       "100644",
-      "e20e03b10c127ff04c47466d210f4487e64b9e32"
+      "45daf9d41d75c941a31e80f70074570d97d0ae17"
     ],
     "docs/REFERENCE/VERSIONS.md": [
       "100644",
@@ -125,17 +125,29 @@
   },
   "companions": {
     "nativeWork": {
+      ".github/workflows/sovereign-native-release-profiles.yml": [
+        "100644",
+        "fc7a324708905de4ff634534a8838a99690e9ec6"
+      ],
       "docs/successor/SOVEREIGN_TEST.md": [
         "100644",
         "b785fa96392093e9477d1a3b9acfdcde5506321e"
       ],
       "scripts/integrations/qualify_sovereign_work.py": [
         "100644",
-        "cac6691aadf8278e04338d33aab8e594aadfe662"
+        "8dc2265eb9a166db974be7973ccb9b041ba2fb01"
+      ],
+      "scripts/integrations/sovereign_foundation_release.py": [
+        "100644",
+        "b39a5b351fac06dc55f0711b1b98ae76ad5d4f65"
       ],
       "scripts/integrations/sovereign_work.py": [
         "100644",
-        "ed2a96f8010a520529cfa22e00055e80aa8f70fa"
+        "c154578bb75fe4e1f36455e95616e12ef747d398"
+      ],
+      "scripts/integrations/test_sovereign_foundation_release.py": [
+        "100644",
+        "2d4cff3970e929d01c873f80fb3acc791a139647"
       ]
     },
     "nativeReceipts": {
