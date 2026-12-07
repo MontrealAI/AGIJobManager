@@ -31,9 +31,36 @@ jobs:
         with:
           ref: ${{ env.SOURCE_COMMIT }}
           persist-credentials: false
-          fetch-depth: 1
-      - name: Retain the immutable Manager baseline
-        run: git fetch --no-tags --depth=1 origin d6acab622698e44254f78a5e0b7e1023c223457e
+          fetch-depth: 0
+      - name: Select the exact package source and verify any integrated Manager source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          package_source="$SOURCE_COMMIT"
+          if test -f config/manager-successor-source-v1.json; then
+            receipt_dir="$RUNNER_TEMP/sovereign-receipts"
+            mkdir -p "$receipt_dir"
+            checksum=984092df63d5846d35b05843d863e351f521f668c0af33ac6f210ee0f2c51284
+            echo "$checksum  scripts/release/manager-successor-source.py" | sha256sum --check --status
+            export PYTHONDONTWRITEBYTECODE=1
+            python3 scripts/release/manager-successor-source.py --source "$SOURCE_COMMIT" \
+              --manifest-sha256 "$(sha256sum config/manager-successor-source-v1.json | cut -d' ' -f1)" \
+              > "$receipt_dir/integrated-source.json"
+            python3 - "$receipt_dir/integrated-source.json" <<'PYTHON'
+          import json, os, sys
+          with open(sys.argv[1], encoding='utf-8') as f:
+              receipt = json.load(f)
+          if receipt['sourceCommit'] != os.environ['SOURCE_COMMIT'] or 'nativeReceipts' not in receipt['includedCompanions']:
+              raise SystemExit('The verified integration does not include the complete receipt package')
+          PYTHON
+            package_source=81d9490a2da3cf59f8634ab247c158ffbe26fda3
+            git fetch --no-tags origin "$package_source"
+            git diff --exit-code "$package_source" "$SOURCE_COMMIT" -- LICENSE docs/OPERATIONS/SOVEREIGN_TESTNET.md \
+              config/manager-sovereign-receipts-v1.json scripts/integrations/sovereign-testnet-receipt{,.test}.mjs \
+              scripts/release/{release_common.py,sovereign-receipts-profile.py}
+            git -c advice.detachedHead=false checkout --quiet --detach "$package_source"
+          fi
+          echo "PACKAGE_SOURCE=$package_source" >> "$GITHUB_ENV"
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: 22.23.2
@@ -43,7 +70,7 @@ jobs:
           manifest_sha=$(sha256sum config/manager-sovereign-receipts-v1.json | cut -d' ' -f1)
           mkdir -p "$RUNNER_TEMP/sovereign-receipts"
           asset="$RUNNER_TEMP/sovereign-receipts/AGIJobManager-SOVEREIGN-Receipts-1.0.0.zip"
-          profile=(python3 -I scripts/release/sovereign-receipts-profile.py --source "$SOURCE_COMMIT" --manifest-sha256 "$manifest_sha")
+          profile=(python3 -I scripts/release/sovereign-receipts-profile.py --source "$PACKAGE_SOURCE" --manifest-sha256 "$manifest_sha")
           "${profile[@]}" build "$asset" > "$RUNNER_TEMP/sovereign-receipts/qualification.json"
           archive_sha=$(sha256sum "$asset" | cut -d' ' -f1)
           "${profile[@]}" verify "$asset" --archive-sha256 "$archive_sha"
