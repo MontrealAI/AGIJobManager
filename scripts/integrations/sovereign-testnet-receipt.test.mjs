@@ -65,3 +65,27 @@ test('refuses a wrong digest, another chain, and incomplete terminal accounting'
   report.checkpoints.terminal.observed.counts.settled--;
   assert.throws(() => inspect(report), /Terminal outcomes/);
 });
+
+test('checks the exact named balances and liabilities at every checkpoint', () => {
+  for (const stage of ['opening', 'funded', 'terminal']) {
+    const swapped = fixture();
+    const balances = swapped.checkpoints[stage].application.balances;
+    balances.otherRole = balances.governor;
+    delete balances.governor;
+    assert.throws(() => inspect(swapped), /named role/);
+
+    const extended = fixture();
+    extended.checkpoints[stage].application.liabilities.extraLiability = '1';
+    assert.throws(() => inspect(extended), /named Manager liabilities/);
+  }
+});
+
+test('rejects different checkpoint identities at the same height', () => {
+  for (const field of ['block_id', 'state_root']) {
+    const report = fixture();
+    const funded = report.checkpoints.funded;
+    report.terminal_reconciled = false;
+    report.checkpoints.terminal = { ...funded, checkpoint: { ...funded.checkpoint, [field]: id('f') }, observed: null };
+    assert.throws(() => inspect(report), /one checkpoint/);
+  }
+});

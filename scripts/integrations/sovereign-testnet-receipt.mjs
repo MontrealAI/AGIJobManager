@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 const MAX_RECEIPT_BYTES = 2_097_152;
 const SHA256 = /^[a-f0-9]{64}$/;
 const CHECKPOINT_ID = /^[a-f0-9]{96}:[a-f0-9]{96}$/;
+const BALANCES = ['employer', 'agent', 'reviewer1', 'reviewer2', 'reviewer3', 'recipient30', 'recipient10', 'governor', 'manager'];
 const LIABILITIES = ['lockedEscrow', 'lockedAgentBonds', 'lockedValidatorBonds', 'lockedDisputeBonds', 'lockedClaims'];
 
 function units(value) {
@@ -20,15 +21,22 @@ function count(value) {
   return value;
 }
 
+function exactFields(record, fields, label) {
+  assert.ok(record && typeof record === 'object' && !Array.isArray(record)
+    && Object.keys(record).length === fields.length && fields.every((field) => Object.hasOwn(record, field)),
+  label);
+}
+
 function checkpoint(stage, chain) {
   const pin = stage.checkpoint;
   assert.ok(pin.chain_id === chain && CHECKPOINT_ID.test(pin.block_id) && CHECKPOINT_ID.test(pin.state_root),
     'Checkpoint does not bind to the selected SOVEREIGN history');
+  exactFields(stage.application.balances, BALANCES, 'Expected nine named role and custody balances');
+  exactFields(stage.application.liabilities, LIABILITIES, 'Expected five named Manager liabilities');
   const supply = units(stage.application.supply);
   const liabilities = LIABILITIES.reduce((total, field) => total + units(stage.application.liabilities[field]), 0n);
   const custody = units(stage.application.balances.manager);
   const balances = Object.values(stage.application.balances);
-  assert.equal(balances.length, 9, 'Expected nine role and custody balances');
   assert.equal(balances.reduce((total, amount) => total + units(amount), 0n), supply, 'Mock supply does not reconcile');
   assert.equal(custody, liabilities, 'Manager custody does not match all five liabilities');
   return { height: count(pin.height), block: pin.block_id, stateRoot: pin.state_root, supply, liabilities };
@@ -50,6 +58,9 @@ export function inspectSovereignTestnetReceipt(bytes, expectedSha256) {
   const peak = checkpoint(funded, chain);
   const last = checkpoint(terminal, chain);
   assert.ok(start.height > 0 && peak.height > start.height && last.height >= peak.height, 'Checkpoint order differs');
+  if (last.height === peak.height) {
+    assert.ok(last.block === peak.block && last.stateRoot === peak.stateRoot, 'Equal heights must identify one checkpoint');
+  }
   assert.ok(start.supply === peak.supply && peak.supply === last.supply, 'Mock supply changed');
   const fundedJobs = count(report.funded_jobs);
   assert.ok(fundedJobs > 0 && fundedJobs <= 1000 && count(funded.counts.funded) === fundedJobs
