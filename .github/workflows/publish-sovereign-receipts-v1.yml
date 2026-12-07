@@ -1,0 +1,65 @@
+name: Publish the SOVEREIGN TEST receipt reader
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-sovereign-receipts-v1.yml
+      - scripts/release/publish-sovereign-receipts-v1.py
+      - scripts/release/test-sovereign-receipts-publication.py
+      - docs/OPERATIONS/SOVEREIGN_RECEIPTS_PUBLICATION.md
+  workflow_dispatch:
+    inputs:
+      publisher_source:
+        description: Full current main commit of the qualified publisher
+        required: true
+        type: string
+      confirmation:
+        description: Enter PUBLISH_sovereign-receipts-v1.0.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  attestations: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify publication boundaries and reproduce the three signed subjects
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B scripts/release/test-sovereign-receipts-publication.py
+          python3 -B scripts/release/publish-sovereign-receipts-v1.py qualify
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'MontrealAI/AGIJobManager' && github.ref == 'refs/heads/main' && inputs.publisher_source == github.sha && inputs.confirmation == 'PUBLISH_sovereign-receipts-v1.0.0'
+    needs: qualify
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: publish-sovereign-receipts-v1
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish the verified archive and detached provenance as a separate prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWED_PUBLISHER_SOURCE: ${{ inputs.publisher_source }}
+          PUBLISH_CONFIRMATION: ${{ inputs.confirmation }}
+        run: python3 -B scripts/release/publish-sovereign-receipts-v1.py publish
