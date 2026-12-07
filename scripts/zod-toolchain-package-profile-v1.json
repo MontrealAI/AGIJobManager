@@ -1,0 +1,438 @@
+{
+  "predecessor": "d6acab622698e44254f78a5e0b7e1023c223457e",
+  "files": {
+    "package.json": {
+      "selected": "5bd648ee4a8e53b6bb7a6018bb954e9c7b759352f80f30ef3f19d4528ca2c9a7",
+      "predecessor": "15d479c9e1306519240bc78b1976a01bd82f474bd47b877e271b720451e107b6",
+      "restoreLines": [
+        [
+          89,
+          5,
+          "    \"serialize-javascript\": \"7.1.3\"\n"
+        ]
+      ]
+    },
+    "package-lock.json": {
+      "selected": "fa46c126e5264c68cec3fc20dbd923a51fad1c6ff3ad7ecd02b0c764c092deff",
+      "predecessor": "f71fa9622c8aa9e5a7da22e94cbdd7083041c696427b3ddd5b2de2a8f52b0bcf",
+      "restoreLines": [
+        [
+          513,
+          7,
+          ""
+        ],
+        [
+          1693,
+          0,
+          "    \"node_modules/ethers/node_modules/ws\": {\n      \"version\": \"8.21.0\",\n      \"resolved\": \"https://registry.npmjs.org/ws/-/ws-8.21.0.tgz\",\n      \"integrity\": \"sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"engines\": {\n        \"node\": \">=10.0.0\"\n      },\n      \"peerDependencies\": {\n        \"bufferutil\": \"^4.0.1\",\n        \"utf-8-validate\": \">=5.0.2\"\n      },\n      \"peerDependenciesMeta\": {\n        \"bufferutil\": {\n          \"optional\": true\n        },\n        \"utf-8-validate\": {\n          \"optional\": true\n        }\n      }\n    },\n"
+        ],
+        [
+          1748,
+          3,
+          "      \"version\": \"1.16.1\",\n      \"resolved\": \"https://registry.npmjs.org/follow-redirects/-/follow-redirects-1.16.1.tgz\",\n      \"integrity\": \"sha512-FNvFGzoMLWmE6Yj9spb/zjd7yiNCHiAW9/Tg9CXrQ8wuu32HtlJOwWO11OJafl5FfY3DxTdQ0vj42zU1kvv5jg==\",\n"
+        ],
+        [
+          1807,
+          3,
+          "      \"version\": \"13.0.6\",\n      \"resolved\": \"https://registry.npmjs.org/glob/-/glob-13.0.6.tgz\",\n      \"integrity\": \"sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==\",\n"
+        ],
+        [
+          1813,
+          1,
+          "        \"minimatch\": \"^10.2.2\",\n"
+        ],
+        [
+          1815,
+          1,
+          "        \"path-scurry\": \"^2.0.2\"\n"
+        ],
+        [
+          2206,
+          3,
+          "      \"version\": \"11.5.2\",\n      \"resolved\": \"https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.2.tgz\",\n      \"integrity\": \"sha512-4pfM1Ff0x50o0tQwb5ucw/RzNyD0/YJME6IVcStalZuMWxdt3sR3huStTtxz4PUmvZfRguvDejasvQ2kifR11g==\",\n"
+        ],
+        [
+          2337,
+          3,
+          "      \"version\": \"10.2.6\",\n      \"resolved\": \"https://registry.npmjs.org/minimatch/-/minimatch-10.2.6.tgz\",\n      \"integrity\": \"sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==\",\n"
+        ],
+        [
+          2343,
+          2,
+          "        \"brace-expansion\": \"^5.0.8\"\n"
+        ],
+        [
+          2347,
+          1,
+          "        \"node\": \"18 || 20 || >=22\"\n"
+        ],
+        [
+          2570,
+          3,
+          "      \"version\": \"2.0.2\",\n      \"resolved\": \"https://registry.npmjs.org/path-scurry/-/path-scurry-2.0.2.tgz\",\n      \"integrity\": \"sha512-3O/iVVsJAPsOnpwWIeD+d6z/7PmqApyQePUtCndjatj/9I5LylHvt5qluFaBT3I5h3r1ejfR056c+FCv+NnNXg==\",\n"
+        ],
+        [
+          3119,
+          3,
+          "      \"version\": \"8.21.3\",\n      \"resolved\": \"https://registry.npmjs.org/ws/-/ws-8.21.3.tgz\",\n      \"integrity\": \"sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw==\",\n"
+        ]
+      ]
+    },
+    "hardhat/package.json": {
+      "selected": "63b1749491e86ad11a1959e761b49d5a74f790ad9cbcf61651b2f7c32cbef580",
+      "predecessor": "c6b2f774e4a97979c6fd7f772b99877af9b4e5b1b690eecf155849aa219a9f8f",
+      "restoreLines": [
+        [
+          52,
+          1,
+          "    \"glob\": \"13.0.0\",\n"
+        ],
+        [
+          54,
+          3,
+          "    \"undici@^7\": \"7.30.1\"\n"
+        ]
+      ]
+    },
+    "hardhat/package-lock.json": {
+      "selected": "e1f6dd5c49ff8c7505ad6fe6fff85255a9b5bd9697e17667a683e0f769469306",
+      "predecessor": "2bd37a18d6b441f3888d5f38ec62907b79dd16fd908e177538e6192c88e4ea7f",
+      "restoreLines": [
+        [
+          480,
+          7,
+          ""
+        ],
+        [
+          1030,
+          3,
+          "      \"version\": \"1.0.2\",\n      \"resolved\": \"https://registry.npmjs.org/balanced-match/-/balanced-match-1.0.2.tgz\",\n      \"integrity\": \"sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==\",\n"
+        ],
+        [
+          1034,
+          4,
+          "      \"license\": \"MIT\"\n"
+        ],
+        [
+          1040,
+          3,
+          "      \"version\": \"2.1.7\",\n      \"resolved\": \"https://registry.npmjs.org/brace-expansion/-/brace-expansion-2.1.7.tgz\",\n      \"integrity\": \"sha512-uZbew1NqdmPDTMJ8ah1y+b+9QEJrfkXFk3RcTQw3X0jW/xRUvFKsg1CfQdSYGdTbXZWExtU3J3ccxtnfw1Fi0g==\",\n"
+        ],
+        [
+          1046,
+          4,
+          "        \"balanced-match\": \"^1.0.0\"\n"
+        ],
+        [
+          1481,
+          3,
+          "      \"version\": \"13.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/glob/-/glob-13.0.0.tgz\",\n      \"integrity\": \"sha512-tvZgpqk6fz4BaNZ66ZsRaZnbHvP/jG3uKJvAZOwEVUL4RTA5nJeeLYfyN9/VA8NX/V3IBG+hkeuGpKjvELkVhA==\",\n"
+        ],
+        [
+          1487,
+          3,
+          "        \"minimatch\": \"^10.1.1\",\n        \"minipass\": \"^7.1.2\",\n        \"path-scurry\": \"^2.0.0\"\n      },\n      \"engines\": {\n        \"node\": \"20 || >=22\"\n      },\n      \"funding\": {\n        \"url\": \"https://github.com/sponsors/isaacs\"\n      }\n    },\n    \"node_modules/glob/node_modules/balanced-match\": {\n      \"version\": \"4.0.4\",\n      \"resolved\": \"https://registry.npmjs.org/balanced-match/-/balanced-match-4.0.4.tgz\",\n      \"integrity\": \"sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"engines\": {\n        \"node\": \"18 || 20 || >=22\"\n      }\n    },\n    \"node_modules/glob/node_modules/brace-expansion\": {\n      \"version\": \"5.0.12\",\n      \"resolved\": \"https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.12.tgz\",\n      \"integrity\": \"sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"dependencies\": {\n        \"balanced-match\": \"^4.0.2\"\n      },\n      \"engines\": {\n        \"node\": \"20 || >=22\"\n      }\n    },\n    \"node_modules/glob/node_modules/minimatch\": {\n      \"version\": \"10.2.6\",\n      \"resolved\": \"https://registry.npmjs.org/minimatch/-/minimatch-10.2.6.tgz\",\n      \"integrity\": \"sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==\",\n      \"dev\": true,\n      \"license\": \"BlueOak-1.0.0\",\n      \"dependencies\": {\n        \"brace-expansion\": \"^5.0.8\"\n"
+        ],
+        [
+          1526,
+          0,
+          "      }\n    },\n    \"node_modules/hardhat/node_modules/ws\": {\n      \"version\": \"8.21.3\",\n      \"resolved\": \"https://registry.npmjs.org/ws/-/ws-8.21.3.tgz\",\n      \"integrity\": \"sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw==\",\n      \"dev\": true,\n      \"license\": \"MIT\",\n      \"engines\": {\n        \"node\": \">=10.0.0\"\n      },\n      \"peerDependencies\": {\n        \"bufferutil\": \"^4.0.1\",\n        \"utf-8-validate\": \">=5.0.2\"\n      },\n      \"peerDependenciesMeta\": {\n        \"bufferutil\": {\n          \"optional\": true\n        },\n        \"utf-8-validate\": {\n          \"optional\": true\n        }\n"
+        ],
+        [
+          1671,
+          3,
+          "      \"version\": \"11.5.2\",\n      \"resolved\": \"https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.2.tgz\",\n      \"integrity\": \"sha512-4pfM1Ff0x50o0tQwb5ucw/RzNyD0/YJME6IVcStalZuMWxdt3sR3huStTtxz4PUmvZfRguvDejasvQ2kifR11g==\",\n"
+        ],
+        [
+          1765,
+          3,
+          "      \"version\": \"9.0.9\",\n      \"resolved\": \"https://registry.npmjs.org/minimatch/-/minimatch-9.0.9.tgz\",\n      \"integrity\": \"sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==\",\n"
+        ],
+        [
+          1769,
+          1,
+          "      \"license\": \"ISC\",\n"
+        ],
+        [
+          1771,
+          2,
+          "        \"brace-expansion\": \"^2.0.2\"\n"
+        ],
+        [
+          1775,
+          1,
+          "        \"node\": \">=16 || 14 >=14.17\"\n"
+        ],
+        [
+          1921,
+          3,
+          "      \"version\": \"2.0.2\",\n      \"resolved\": \"https://registry.npmjs.org/path-scurry/-/path-scurry-2.0.2.tgz\",\n      \"integrity\": \"sha512-3O/iVVsJAPsOnpwWIeD+d6z/7PmqApyQePUtCndjatj/9I5LylHvt5qluFaBT3I5h3r1ejfR056c+FCv+NnNXg==\",\n"
+        ],
+        [
+          2101,
+          3,
+          "      \"version\": \"8.21.0\",\n      \"resolved\": \"https://registry.npmjs.org/ws/-/ws-8.21.0.tgz\",\n      \"integrity\": \"sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==\",\n"
+        ]
+      ]
+    },
+    "ui/package.json": {
+      "selected": "64dc1e6801232455799b4979f1ef7f0e38e2d9fc865de8ab7e03f8691137f5bd",
+      "predecessor": "4b5f5d00d1e01404d4731dc71171cf6c29a2ecaa0f816dbaf5ba022ff999c6b0",
+      "restoreLines": [
+        [
+          44,
+          1,
+          "    \"next\": \"15.5.28\",\n"
+        ],
+        [
+          65,
+          1,
+          "    \"eslint-config-next\": \"15.5.28\",\n"
+        ],
+        [
+          77,
+          1,
+          "    \"ws@^8.0.0\": \"8.21.0\",\n"
+        ],
+        [
+          89,
+          2,
+          "    \"@vanilla-extract/css\": \"1.21.3\"\n"
+        ]
+      ]
+    },
+    "ui/package-lock.json": {
+      "selected": "a564853f144c48507107f09d89ea56f45737a1b4917c59cee4a27118fa924fc4",
+      "predecessor": "2401066d4daa411c640e476384c81d70cfd3be501205c9fa922a956ff8d65911",
+      "restoreLines": [
+        [
+          20,
+          1,
+          "        \"next\": \"15.5.28\",\n"
+        ],
+        [
+          41,
+          1,
+          "        \"eslint-config-next\": \"15.5.28\",\n"
+        ],
+        [
+          1844,
+          7,
+          ""
+        ],
+        [
+          2434,
+          3,
+          "      \"version\": \"15.5.28\",\n      \"resolved\": \"https://registry.npmjs.org/@next/env/-/env-15.5.28.tgz\",\n      \"integrity\": \"sha512-xxW5EBI8fMPuVTPBW7LL980IRbuDXlbkUAwp9DDhtb4Lnich3nJ13uYpvrX4VE74hWPf6AvHHAMmGCidcHjbfg==\",\n"
+        ],
+        [
+          2440,
+          3,
+          "      \"version\": \"15.5.28\",\n      \"resolved\": \"https://registry.npmjs.org/@next/eslint-plugin-next/-/eslint-plugin-next-15.5.28.tgz\",\n      \"integrity\": \"sha512-EsR/G+skBFfu8Z35P6V/yuu4IV8zkZXIssGOgIRD0ZXqB4CTEuEHQC1ySOQi31u4xjmgHVAdG1RT3QAasRmcZA==\",\n"
+        ],
+        [
+          2480,
+          3,
+          "      \"version\": \"15.5.28\",\n      \"resolved\": \"https://registry.npmjs.org/@next/swc-darwin-arm64/-/swc-darwin-arm64-15.5.28.tgz\",\n      \"integrity\": \"sha512-dPoQYXcfSIqx5o+TOXVXO7kONK5qbtNRDeiTfII0bT3puGIT6VF5e0QwmxNZfEZ5Zety5f3m9P/p4xqwfiLlPg==\",\n"
+        ],
+        [
+          2496,
+          3,
+          "      \"version\": \"15.5.28\",\n      \"resolved\": \"https://registry.npmjs.org/@next/swc-darwin-x64/-/swc-darwin-x64-15.5.28.tgz\",\n      \"integrity\": \"sha512-RgCJ7buBivTH+6sddqaVm+/v8kwMHlFkobvdt3DfETutws5HrxnToMIWSN9X3MZ3aAi7BbKrGZZWUDQLEycXqw==\",\n"
+        ],
+        [
+          2512,
+          3,
+          "      \"version\": \"15.5.28\",\n      \"resolved\": \"https://registry.npmjs.org/@next/swc-linux-arm64-gnu/-/swc-linux-arm64-gnu-15.5.28.tgz\",\n      \"integrity\": \"sha512-OHXQe13olE59aKe++zHavGcJPh5SLHXi6Anret3BBeq1+qhSuOJDNAli/EDDfxs6UTqA4Qddo4uyYry2slyjiQ==\",\n"
+        ],
+        [
+          2517,
+          3,
+          ""
+        ],
+        [
+          2531,
+          3,
+          "      \"version\": \"15.5.28\",\n      \"resolved\": \"https://registry.npmjs.org/@next/swc-linux-arm64-musl/-/swc-linux-arm64-musl-15.5.28.tgz\",\n      \"integrity\": \"sha512-nTB7bB6vfn4ezCJNYP43ukt2o8L3+WxKF/sTcTxepdXsJh3SM9RhlU7wrZYbH7L4HO5M87dqDTwm8587vAkCiw==\",\n"
+        ],
+        [
+          2536,
+          3,
+          ""
+        ],
+        [
+          2550,
+          3,
+          "      \"version\": \"15.5.28\",\n      \"resolved\": \"https://registry.npmjs.org/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-15.5.28.tgz\",\n      \"integrity\": \"sha512-WXCfVI32rW3xCusoUX1RpZKtyChWU2Zwe27JUDmM3KrXwcDNc9vV4zEq0GKFAURnuQ/Ouo/XqPvB0yh445XZCg==\",\n"
+        ],
+        [
+          2555,
+          3,
+          ""
+        ],
+        [
+          2569,
+          3,
+          "      \"version\": \"15.5.28\",\n      \"resolved\": \"https://registry.npmjs.org/@next/swc-linux-x64-musl/-/swc-linux-x64-musl-15.5.28.tgz\",\n      \"integrity\": \"sha512-Miq+NDb/HWsXuxseYxMM6fuEOQXgTziarkKIRpVKCn8W69cEfhQaQr+90pO+u4q2CbJR2wzXmUuCFyZaJs/Nng==\",\n"
+        ],
+        [
+          2574,
+          3,
+          ""
+        ],
+        [
+          2588,
+          3,
+          "      \"version\": \"15.5.28\",\n      \"resolved\": \"https://registry.npmjs.org/@next/swc-win32-arm64-msvc/-/swc-win32-arm64-msvc-15.5.28.tgz\",\n      \"integrity\": \"sha512-5LR79lemgDlgxvG7MQJ+zHCkVcrUoQuO7CiIvq3I58vNW4goSOE2b+19Z6FujRWMouvni4gvudYFuFuNxolGWA==\",\n"
+        ],
+        [
+          2604,
+          3,
+          "      \"version\": \"15.5.28\",\n      \"resolved\": \"https://registry.npmjs.org/@next/swc-win32-x64-msvc/-/swc-win32-x64-msvc-15.5.28.tgz\",\n      \"integrity\": \"sha512-GNipvXUYROSTf4PXEyH95FrWImIB5zdaK6uEOg0RP1/X2drnvoMwiBkJ0VWdzX7w3iiBm3y5g2TxkKDGVTOQcg==\",\n"
+        ],
+        [
+          5662,
+          10,
+          ""
+        ],
+        [
+          5673,
+          3,
+          "      \"version\": \"2.1.7\",\n      \"resolved\": \"https://registry.npmjs.org/brace-expansion/-/brace-expansion-2.1.7.tgz\",\n      \"integrity\": \"sha512-uZbew1NqdmPDTMJ8ah1y+b+9QEJrfkXFk3RcTQw3X0jW/xRUvFKsg1CfQdSYGdTbXZWExtU3J3ccxtnfw1Fi0g==\",\n"
+        ],
+        [
+          5679,
+          4,
+          "        \"balanced-match\": \"^1.0.0\"\n"
+        ],
+        [
+          5686,
+          3,
+          "      \"version\": \"9.0.9\",\n      \"resolved\": \"https://registry.npmjs.org/minimatch/-/minimatch-9.0.9.tgz\",\n      \"integrity\": \"sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==\",\n"
+        ],
+        [
+          5690,
+          1,
+          "      \"license\": \"ISC\",\n"
+        ],
+        [
+          5692,
+          2,
+          "        \"brace-expansion\": \"^2.0.2\"\n"
+        ],
+        [
+          5696,
+          1,
+          "        \"node\": \">=16 || 14 >=14.17\"\n"
+        ],
+        [
+          6562,
+          3,
+          "      \"version\": \"7.5.13\",\n      \"resolved\": \"https://registry.npmjs.org/ws/-/ws-7.5.13.tgz\",\n      \"integrity\": \"sha512-rsKI6xDBFVf4r/x8XyChGK04QR/XHroxs/jUcoWvtEZM8TPU/X/uIY9B1CsSzYws9ZJb/6bbBu7dPhFW00CAoA==\",\n"
+        ],
+        [
+          7982,
+          3,
+          "      \"version\": \"7.0.6\",\n      \"resolved\": \"https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz\",\n      \"integrity\": \"sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==\",\n"
+        ],
+        [
+          8886,
+          3,
+          "      \"version\": \"15.5.28\",\n      \"resolved\": \"https://registry.npmjs.org/eslint-config-next/-/eslint-config-next-15.5.28.tgz\",\n      \"integrity\": \"sha512-FQkDceHNJVfMa2rKbBQKyVILq7nG/zd2TxKsjecJAIv/dOcqaZynK5shwQCt6qrZFFae/EukOFggSP0jtNSLAA==\",\n"
+        ],
+        [
+          8892,
+          1,
+          "        \"@next/eslint-plugin-next\": \"15.5.28\",\n"
+        ],
+        [
+          9766,
+          3,
+          "      \"version\": \"1.16.1\",\n      \"resolved\": \"https://registry.npmjs.org/follow-redirects/-/follow-redirects-1.16.1.tgz\",\n      \"integrity\": \"sha512-FNvFGzoMLWmE6Yj9spb/zjd7yiNCHiAW9/Tg9CXrQ8wuu32HtlJOwWO11OJafl5FfY3DxTdQ0vj42zU1kvv5jg==\",\n"
+        ],
+        [
+          10143,
+          3,
+          "      \"version\": \"4.13.11\",\n      \"resolved\": \"https://registry.npmjs.org/hono/-/hono-4.13.11.tgz\",\n      \"integrity\": \"sha512-/SMX/RQNJn7oNmFwH6DtwDqcrzZU2otm1FD6OJe2cWF6cfy/F8hq0XVBv7xW3FTJshRQwuBnXHDq2kNsdZnshg==\",\n"
+        ],
+        [
+          11413,
+          3,
+          "      \"version\": \"15.5.28\",\n      \"resolved\": \"https://registry.npmjs.org/next/-/next-15.5.28.tgz\",\n      \"integrity\": \"sha512-JjhLBBY1PNnuwPtcZ7t8yxVeJVYvD2Jyp633J+gRCNbzSt7N0E+xqCf6uQiff3+3qmUkwcF/ksfSsK1xsZ76Tw==\",\n"
+        ],
+        [
+          11418,
+          1,
+          "        \"@next/env\": \"15.5.28\",\n"
+        ],
+        [
+          11431,
+          8,
+          "        \"@next/swc-darwin-arm64\": \"15.5.28\",\n        \"@next/swc-darwin-x64\": \"15.5.28\",\n        \"@next/swc-linux-arm64-gnu\": \"15.5.28\",\n        \"@next/swc-linux-arm64-musl\": \"15.5.28\",\n        \"@next/swc-linux-x64-gnu\": \"15.5.28\",\n        \"@next/swc-linux-x64-musl\": \"15.5.28\",\n        \"@next/swc-win32-arm64-msvc\": \"15.5.28\",\n        \"@next/swc-win32-x64-msvc\": \"15.5.28\",\n"
+        ],
+        [
+          14772,
+          3,
+          "      \"version\": \"8.21.0\",\n      \"resolved\": \"https://registry.npmjs.org/ws/-/ws-8.21.0.tgz\",\n      \"integrity\": \"sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==\",\n"
+        ],
+        [
+          14949,
+          1,
+          "      \"version\": \"0.5.0\",\n"
+        ]
+      ]
+    }
+  },
+  "dependencyCounts": {
+    "root": {
+      "prod": 2,
+      "dev": 233,
+      "optional": 43,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 234
+    },
+    "hardhat": {
+      "prod": 1,
+      "dev": 157,
+      "optional": 41,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 157
+    },
+    "ui": {
+      "prod": 520,
+      "dev": 452,
+      "optional": 114,
+      "peer": 11,
+      "peerOptional": 0,
+      "total": 1009
+    }
+  },
+  "decoderFiles": {
+    "UPSTREAM.md": {
+      "bytes": 866,
+      "sha256": "287756e2c4eeb0a77e78b7aea40a33dcef179db0bf6995eff3184842b1a4fcc9"
+    },
+    "index.cjs": {
+      "bytes": 123,
+      "sha256": "1bdf47838051b80d51749a3299915f425b13e3c6b1fe4361e116b7cb47992775"
+    },
+    "index.d.ts": {
+      "bytes": 357,
+      "sha256": "f7f52a51b25daac3448d6b455a89738dfa1f004eccaca168318834093a315ba2"
+    },
+    "index.js": {
+      "bytes": 3761,
+      "sha256": "6a86ac891edf15c5efa0841ebb31935e3669d58b98318b57d7b08a4530317cb0"
+    },
+    "license": {
+      "bytes": 1139,
+      "sha256": "ed7a9a0f74e43951b2520efe1a4349cb9ed5f3dff0b0f268e2e51a4d38df7ea4"
+    },
+    "package.json": {
+      "bytes": 435,
+      "sha256": "1ede6a0c385b3aefcd65d8fb77f756688ef1606d1954acc821c05e203c1cffcb"
+    }
+  }
+}

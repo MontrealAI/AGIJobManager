@@ -6,6 +6,14 @@
       "100644",
       "b45f0d4553dbb78cf5b60e9eeb5b25bb68a20df6"
     ],
+    ".github/workflows/current-state-release.yml": [
+      "100644",
+      "c54982e0e7925dca2c2b1bae92aedc1f581a1a85"
+    ],
+    ".github/workflows/discovery-lab-receiver.yml": [
+      "100644",
+      "21a29a089af4d627cb29d9c667e37fa0db18e672"
+    ],
     ".github/workflows/manager-successor-source.yml": [
       "100644",
       "143143b182e77125afebe5febcafcbb75226016f"
@@ -18,9 +26,57 @@
       "100644",
       "9acb7ac401c68f17cef14a186b2bb8eca581545d"
     ],
+    "hardhat/package-lock.json": [
+      "100644",
+      "9fd14577ba0d9eecd83d04342463341cde9e8c2f"
+    ],
+    "hardhat/package.json": [
+      "100644",
+      "2923cd48b06a594f11a9f16ce71e0b9bc34d1715"
+    ],
+    "package-lock.json": [
+      "100644",
+      "aea52821c3aa143154e4367b262f1bd1b94b55a6"
+    ],
+    "package.json": [
+      "100644",
+      "2ade25e11f3046ed473b25889a4180525ac2bc8c"
+    ],
+    "scripts/check-zod-backport-audit.cjs": [
+      "100644",
+      "efb439eb28d5c06826fd55075f0c6a053ba44c11"
+    ],
     "scripts/release/manager-successor-source.py": [
       "100644",
       "11a181137585f32c9828ad308e470a7f88e1506b"
+    ],
+    "scripts/security/zod-audit-disposition.test.cjs": [
+      "100644",
+      "03e27c4f4ff274fcd95bfa1287cc0807e36d8422"
+    ],
+    "scripts/zod-toolchain-package-profile-v1.json": [
+      "100644",
+      "c0fdfaa14d213a4b6a5641110b6636192e7bfae7"
+    ],
+    "ui/package-lock.json": [
+      "100644",
+      "2cf441607761f63763b6e99dcd33ad6c321bead5"
+    ],
+    "ui/package.json": [
+      "100644",
+      "422e00f1f05f90ad43099e212843b99ce1c9a684"
+    ],
+    "ui/vendor/decode-uri-component/UPSTREAM.md": [
+      "100644",
+      "c587f1c4cf64431acdb82d3fa5c08f3b1ba64ae9"
+    ],
+    "ui/vendor/decode-uri-component/index.js": [
+      "100644",
+      "4dfca40730089d0b7a8ad9818bc918240ca8cb89"
+    ],
+    "ui/vendor/decode-uri-component/package.json": [
+      "100644",
+      "6161321b120a22a9580dc5c106eb3653877b7398"
     ]
   },
   "companions": {

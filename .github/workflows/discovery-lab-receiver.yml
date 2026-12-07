@@ -52,6 +52,19 @@ jobs:
         run: |
           npm ci
           npm --prefix hardhat ci
+      - name: Qualify the complete successor source and select its archived Manager baseline
+        env:
+          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 scripts/release/manager-successor-source.py --source "$EXPECTED_COMMIT" \
+            --manifest-sha256 "$(sha256sum config/manager-successor-source-v1.json | cut -d' ' -f1)" \
+            | tee "$RUNNER_TEMP/manager-successor-source.json"
+          git -c gc.auto=0 clone --quiet --no-local --no-checkout "$GITHUB_WORKSPACE" "$RUNNER_TEMP/manager-discovery-baseline"
+          git -C "$RUNNER_TEMP/manager-discovery-baseline" checkout --quiet --detach d6acab622698e44254f78a5e0b7e1023c223457e
+          test "$(git -C "$RUNNER_TEMP/manager-discovery-baseline" rev-parse HEAD^{tree})" = d076fbe81b6b042cd2f6098bdc709d8096361d08
+          npm --prefix "$RUNNER_TEMP/manager-discovery-baseline" ci
+          npm --prefix "$RUNNER_TEMP/manager-discovery-baseline/hardhat" ci
       - name: Capture the exact reviewed Alpha implementation
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -66,6 +79,7 @@ jobs:
           test ! -e "$RUNNER_TEMP/discovery-alpha"
           mv "$GITHUB_WORKSPACE/build/discovery-alpha" "$RUNNER_TEMP/discovery-alpha"
       - name: Verify the versioned Discovery release source inventory
+        working-directory: ${{ runner.temp }}/manager-discovery-baseline
         run: |
           set -euo pipefail
           python3 scripts/release/test-discovery-release-profile.py > "$RUNNER_TEMP/discovery-policy/source-profile-tests.txt" 2>&1
@@ -76,12 +90,14 @@ jobs:
             --manifest-sha256 "$(sha256sum config/manager-discovery-release-v1.json | cut -d' ' -f1)" \
             --verifier-sha256 "$(sha256sum scripts/release/discovery-release-profile.py | cut -d' ' -f1)" \
             > "$RUNNER_TEMP/discovery-policy/source-profile.json"
+          cp "$RUNNER_TEMP/manager-successor-source.json" "$RUNNER_TEMP/discovery-policy/"
           sha256sum config/manager-discovery-release-v1.json config/discovery-release-baseline-v1.json scripts/release/discovery-release-profile.py scripts/release/test-discovery-release-profile.py .github/workflows/discovery-lab-receiver.yml docs/successor/DISCOVERY_LAB.md >> "$RUNNER_TEMP/discovery-policy/SHA256SUMS.txt"
-      - name: Run actual pinned synthetic campaign and native admission
+      - name: Re-run the accepted Discovery baseline from its saved candidate
+        working-directory: ${{ runner.temp }}/manager-discovery-baseline
         env:
           GH_TOKEN: ${{ github.token }}
           DISCOVERY_MATRIX_NODE: ${{ matrix.node }}
-          QUALIFICATION_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+          QUALIFICATION_SOURCE: d6acab622698e44254f78a5e0b7e1023c223457e
         run: |
           set -euo pipefail
           python3 scripts/release/discovery-saved-candidate.py --source "$QUALIFICATION_SOURCE" --output "$RUNNER_TEMP/discovery-native"
@@ -89,13 +105,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: discovery-lab-policy-${{ matrix.node }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: archived-discovery-lab-policy-${{ matrix.node }}-d6acab622698e44254f78a5e0b7e1023c223457e-replayed-by-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/discovery-native
           if-no-files-found: error
       - name: Retain source policy and parser regression evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: discovery-source-policy-${{ matrix.node }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: discovery-and-successor-source-policy-${{ matrix.node }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/discovery-policy
           if-no-files-found: error

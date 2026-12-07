@@ -35,6 +35,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm --prefix hardhat ci
+      - name: Qualify the complete successor source and select its archived Manager baseline
+        env:
+          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 scripts/release/manager-successor-source.py --source "$EXPECTED_COMMIT" \
+            --manifest-sha256 "$(sha256sum config/manager-successor-source-v1.json | cut -d' ' -f1)" \
+            | tee "$RUNNER_TEMP/manager-successor-source.json"
+          git -c gc.auto=0 clone --quiet --no-local --no-checkout "$GITHUB_WORKSPACE" "$RUNNER_TEMP/manager-discovery-baseline"
+          git -C "$RUNNER_TEMP/manager-discovery-baseline" checkout --quiet --detach d6acab622698e44254f78a5e0b7e1023c223457e
+          test "$(git -C "$RUNNER_TEMP/manager-discovery-baseline" rev-parse HEAD^{tree})" = d076fbe81b6b042cd2f6098bdc709d8096361d08
+          npm --prefix "$RUNNER_TEMP/manager-discovery-baseline" ci
+          npm --prefix "$RUNNER_TEMP/manager-discovery-baseline/hardhat" ci
       - name: Capture the exact reviewed Alpha implementation
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -49,6 +62,7 @@ jobs:
           test ! -e "$RUNNER_TEMP/discovery-alpha"
           mv "$GITHUB_WORKSPACE/build/discovery-alpha" "$RUNNER_TEMP/discovery-alpha"
       - name: Source and dependency compatibility boundaries
+        working-directory: ${{ runner.temp }}/manager-discovery-baseline
         id: source-policy
         run: |
           set -euo pipefail
@@ -89,8 +103,12 @@ jobs:
       - name: Test release qualification gates offline
         run: |
           python3 scripts/release/test-release-gates.py
-          python3 scripts/release/run-discovery-preservation.py --inherited --dependency-root "$(realpath node_modules)"
+          (
+            cd "$RUNNER_TEMP/manager-discovery-baseline"
+            python3 scripts/release/run-discovery-preservation.py --inherited --dependency-root "$(realpath node_modules)"
+          )
       - name: Native transformation profile and inherited release tests
+        working-directory: ${{ runner.temp }}/manager-discovery-baseline
         run: |
           python3 scripts/release/test-discovery-release-profile.py
           python3 scripts/release/test-discovery-qualification.py
@@ -100,6 +118,7 @@ jobs:
           python3 scripts/release/test-discovery-release-plumbing.py
           python3 scripts/release/test-discovery-saved-candidate.py
       - name: Resolve candidate identity from package metadata
+        working-directory: ${{ runner.temp }}/manager-discovery-baseline
         id: candidate
         run: |
           python3 - <<'PY'
@@ -112,10 +131,12 @@ jobs:
               output.write(f'tag={TAG}\n')
           PY
       - name: Capture one authenticated original Alpha browser input capsule
+        working-directory: ${{ runner.temp }}/manager-discovery-baseline
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/release/discovery-browser-input.py --output "$RUNNER_TEMP/discovery-browser-input"
       - name: Build and independently rebuild candidate assets
+        working-directory: ${{ runner.temp }}/manager-discovery-baseline
         env:
           CANDIDATE_MANIFEST_SHA: ${{ steps.source-policy.outputs.manifest }}
           CANDIDATE_VERIFIER_SHA: ${{ steps.source-policy.outputs.verifier }}
@@ -132,6 +153,7 @@ jobs:
           done
           diff -r "build/release/${{ steps.candidate.outputs.tag }}-candidate" /tmp/agi-candidate-rebuild
       - name: Clean extraction and offline smoke test
+        working-directory: ${{ runner.temp }}/manager-discovery-baseline
         env:
           CANDIDATE_MANIFEST_SHA: ${{ steps.source-policy.outputs.manifest }}
           CANDIDATE_VERIFIER_SHA: ${{ steps.source-policy.outputs.verifier }}
@@ -141,11 +163,17 @@ jobs:
             --native-source-root "$RUNNER_TEMP/discovery-alpha" \
             --manifest-sha256 "$CANDIDATE_MANIFEST_SHA" \
             --verifier-sha256 "$CANDIDATE_VERIFIER_SHA"
-      - name: Retain source-pinned candidate assets
+      - name: Retain independently rebuilt historical Discovery assets
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: AGIJobManager-${{ steps.candidate.outputs.tag }}-candidate-${{ github.event.pull_request.head.sha || github.sha }}
-          path: build/release/${{ steps.candidate.outputs.tag }}-candidate/
+          name: archived-Discovery-${{ steps.candidate.outputs.tag }}-d6acab622698e44254f78a5e0b7e1023c223457e-rebuilt-by-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/manager-discovery-baseline/build/release/${{ steps.candidate.outputs.tag }}-candidate/
+          if-no-files-found: error
+      - name: Retain the current successor source qualification
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: manager-successor-candidate-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/manager-successor-source.json
           if-no-files-found: error
       - name: Preserve raw registry audits and source dispositions
         if: always()

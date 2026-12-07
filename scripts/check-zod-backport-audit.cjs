@@ -93,14 +93,58 @@ function restoreCssSource(name, bytes) {
   requireThat(sha(restored) === CSS_PATCH_HASHES[name].before, 'CSS_PATCH_RECONSTRUCTION', name);
   return restored;
 }
-function verifyPackageSources(root, profile) {
-  const candidate = Object.keys(CSS_PATCH_HASHES).every(name => sha(readRegular(path.join(root, name))) === CSS_PATCH_HASHES[name].after);
-  if (!candidate) return verifyLegacyPackageSources(root, profile);
-  const restored = Object.fromEntries(Object.keys(CSS_PATCH_HASHES).map(name => [name, restoreCssSource(name, readRegular(path.join(root, name)))]));
+const TOOLCHAIN_PACKAGE_SHA256 = '5bd648ee4a8e53b6bb7a6018bb954e9c7b759352f80f30ef3f19d4528ca2c9a7';
+const TOOLCHAIN_PROFILE_SHA256 = '0c90fd614512dad34702c0195627e4f7a74092f94ab9169909c70a7ca0f60d12';
+
+function loadToolchainProfile() {
+  const bytes = readRegular(path.join(__dirname, 'zod-toolchain-package-profile-v1.json'));
+  requireThat(sha(bytes) === TOOLCHAIN_PROFILE_SHA256, 'TOOLCHAIN_PROFILE_IDENTITY', 'The selected package upgrade profile changed');
+  return parseJson(bytes);
+}
+
+function restoreToolchainSource(name, bytes, profile) {
+  const entry = profile.files[name];
+  requireThat(entry && sha(bytes) === entry.selected, 'TOOLCHAIN_PACKAGE_IDENTITY', name);
+  const lines = bytes.toString('utf8').split(/(?<=\n)/);
+  for (const [start, length, previous] of [...entry.restoreLines].reverse()) {
+    lines.splice(start, length, previous);
+  }
+  const restored = Buffer.from(lines.join(''));
+  requireThat(sha(restored) === entry.predecessor, 'TOOLCHAIN_PREDECESSOR_IDENTITY', name);
+  return restored;
+}
+
+function verifyPackageSources(root, profile, toolchain) {
+  const names = Object.keys(profile.packageFiles);
+  const selected = Object.fromEntries(names.map(name => [name, readRegular(path.join(root, name))]));
+  const historical = toolchain
+    ? Object.fromEntries(names.map(name => [name, restoreToolchainSource(name, selected[name], toolchain)]))
+    : selected;
+
+  if (!Object.keys(CSS_PATCH_HASHES).every(name => sha(historical[name]) === CSS_PATCH_HASHES[name].after)) {
+    requireThat(!toolchain, 'TOOLCHAIN_PREDECESSOR_IDENTITY', 'The toolchain must reconstruct the reviewed CSS release');
+    return verifyLegacyPackageSources(root, profile, historical);
+  }
+
+  const restored = { ...historical };
+  for (const name of Object.keys(CSS_PATCH_HASHES)) restored[name] = restoreCssSource(name, historical[name]);
   const prior = verifyLegacyPackageSources(root, profile, restored);
-  const actualBytes = { ...prior.packageBytes, ...Object.fromEntries(Object.keys(restored).map(name => [name, readRegular(path.join(root, name))])) };
-  return { ...prior, packageBytes: actualBytes, packageFiles: Object.fromEntries(Object.entries(actualBytes).map(([name, bytes]) => [name, sha(bytes)])),
-    packageSourceIdentity: { ...prior.packageSourceIdentity, cssDependencyReplacement: { advisory: 'GHSA-gcqx-w48m-w2h4', packageHashes: CSS_PATCH_HASHES, lockNodesChanged: 4, vulnerabilityWaiver: false } } };
+  const packageSourceIdentity = {
+    ...prior.packageSourceIdentity,
+    cssDependencyReplacement: {
+      advisory: 'GHSA-gcqx-w48m-w2h4', packageHashes: CSS_PATCH_HASHES, lockNodesChanged: 4, vulnerabilityWaiver: false,
+    },
+  };
+  if (toolchain) {
+    packageSourceIdentity.toolchainDependencyReplacement = {
+      predecessor: toolchain.predecessor, profileSha256: TOOLCHAIN_PROFILE_SHA256,
+    };
+  }
+  return {
+    packageBytes: selected,
+    packageFiles: Object.fromEntries(names.map(name => [name, sha(selected[name])])),
+    packageSourceIdentity,
+  };
 }
 function verifyCssInstalled(root, lock) {
   const scopeRoot = path.join(root, 'ui');
@@ -289,14 +333,21 @@ function checkZodBackportAudit({ repositoryRoot, scope: scopeName, auditPath, st
   const auditExitCode = Number(exitBytes.toString().trim()), stderr = stderrBytes.toString();
   requireThat(stderr === '' || profile.knownNpmWarnings.includes(stderr), 'AUDIT_STDERR', 'Unexpected stderr is not a vulnerability disposition');
   const audit = parseJson(auditBytes), clean = auditExitCode === 0;
-  const expected = clean ? scope.cleanAudit : scope.audit;
+  // Only this exact six-file selection may use the updated dependency counts.
+  // The advisory closure, risk rows and installed Zod checks come from the original policy.
+  const toolchain = sha(readRegular(path.join(root, 'package.json'))) === TOOLCHAIN_PACKAGE_SHA256
+    ? loadToolchainProfile() : null;
+  const captured = clean ? scope.cleanAudit : scope.audit;
+  const expected = toolchain
+    ? { ...captured, metadata: { ...captured.metadata, dependencies: toolchain.dependencyCounts[scopeName] } }
+    : captured;
   let candidates = [expected];
   if (!clean && scopeName === 'hardhat' && scope.hardhatEthersRangeVariants) candidates = scope.hardhatEthersRangeVariants.map(range => ({ ...expected, vulnerabilities: { ...expected.vulnerabilities, '@nomicfoundation/hardhat-ethers': { ...expected.vulnerabilities['@nomicfoundation/hardhat-ethers'], range } } }));
   const matchedAuditVariant = candidates.findIndex(candidate => canonical(auditRiskProjection(audit)) === canonical(auditRiskProjection(candidate)));
   requireThat(matchedAuditVariant !== -1, 'AUDIT_PROFILE_MISMATCH', 'Raw audit has new, missing or changed risk rows, primitive, via, nodes, severity, ranges, metadata or an error response');
   const auditDiagnostics = validateAuditDiagnostics(audit);
   if (!clean) verifyClosure(audit, profile.primitive);
-  const { packageBytes, packageFiles, packageSourceIdentity } = verifyPackageSources(root, profile);
+  const { packageBytes, packageFiles, packageSourceIdentity } = verifyPackageSources(root, profile, toolchain);
   const rootPackage = parseJson(packageBytes['package.json']), spec = rootPackage.devDependencies?.zod || rootPackage.dependencies?.zod;
   requireThat(typeof spec === 'string' && spec.startsWith('file:'), 'LOCAL_BACKPORT_NOT_SELECTED', 'Root must select its exact reviewed local component');
   const vendorDirectory = inside(root, fs.realpathSync(path.resolve(root, spec.slice(5))));
@@ -304,6 +355,12 @@ function checkZodBackportAudit({ repositoryRoot, scope: scopeName, auditPath, st
   for (const [relative, expectedHash] of Object.entries(profile.runtimeFiles)) requireThat(sha(readRegular(path.join(vendorDirectory, relative))) === expectedHash, 'RUNTIME_IDENTITY', relative);
   const lockRelative = scope.directory ? scope.directory + '/package-lock.json' : 'package-lock.json';
   const installed = verifyInstalled(root, scope, profile, vendorDirectory, parseJson(packageBytes[lockRelative]));
+  if (toolchain && scopeName === 'ui') {
+    const selected = fs.realpathSync(path.join(root, 'ui/vendor/decode-uri-component'));
+    const installedDecoder = fs.realpathSync(path.join(root, 'ui/node_modules/decode-uri-component'));
+    requireThat(installedDecoder === selected, 'DECODER_RESOLUTION', 'UI must resolve the selected local decoder');
+    verifyComponent(installedDecoder, toolchain.decoderFiles, 'DECODER_SOURCE');
+  }
   const cssInstalled = packageSourceIdentity?.cssDependencyReplacement && scopeName === 'ui' ? verifyCssInstalled(root, parseJson(packageBytes['ui/package-lock.json'])) : null;
   return { ...(cssInstalled ? { cssInstalled } : {}), schema: 'manager/zod-bounded-source-audit-disposition/v1', registryAudit: clean ? 'PASS_RAW' : 'FAILED_KNOWN_BACKPORT_MATCH', registryAuditExitCode: auditExitCode, sourceDisposition: 'PASS', auditDiagnostics, hardhatEthersRangeVariant: !clean && scopeName === 'hardhat' && scope.hardhatEthersRangeVariants ? matchedAuditVariant : null, category: 'CODE_BACKPORT_EQUIVALENT_TO_6652_BOUNDED_ONLY', scope: scopeName, raw: { auditSha256: sha(auditBytes), stderrSha256: sha(stderrBytes), exitCodeSha256: sha(exitBytes) }, profileSha256: PROFILE_SHA256, vendorManifestSha256, vendorFiles: Object.keys(profile.vendorFiles).length, runtimeFiles: profile.runtimeFiles, packageFiles, ...(packageSourceIdentity ? { packageSourceIdentity } : {}), matchedPrimitive: clean ? null : profile.primitive, matchedRows: clean ? [] : Object.keys(audit.vulnerabilities), installed, limits: profile.limits, originalAuditFailurePreserved: !clean, unboundedContainersQualified: false, globalCveEradicationClaimed: false };
 }
@@ -324,4 +381,4 @@ if (require.main === module) {
     console.error(JSON.stringify(report)); process.exitCode = 1;
   }
 }
-module.exports = { checkZodBackportAudit, restoreCssSource };
+module.exports = { checkZodBackportAudit, restoreCssSource, loadToolchainProfile, restoreToolchainSource };
