@@ -26,9 +26,17 @@
       "100644",
       "4d415dfe0f5d7164d8499bee5291636895bc4bcc"
     ],
+    ".github/workflows/publish-sovereign-receipts-v1.yml": [
+      "100644",
+      "5e3af1c2eeba7a86f6f6121616364197131bc4b1"
+    ],
     ".github/workflows/ui.yml": [
       "100644",
       "9acb7ac401c68f17cef14a186b2bb8eca581545d"
+    ],
+    "docs/OPERATIONS/SOVEREIGN_RECEIPTS_PUBLICATION.md": [
+      "100644",
+      "e20e03b10c127ff04c47466d210f4487e64b9e32"
     ],
     "docs/REFERENCE/VERSIONS.md": [
       "100644",
@@ -65,6 +73,14 @@
     "scripts/release/manager-successor-source.py": [
       "100644",
       "11a181137585f32c9828ad308e470a7f88e1506b"
+    ],
+    "scripts/release/publish-sovereign-receipts-v1.py": [
+      "100644",
+      "13de844a2a5f5a6068793fc0a21c7cf6d9eecb23"
+    ],
+    "scripts/release/test-sovereign-receipts-publication.py": [
+      "100644",
+      "a6f99786ef0313e5c3f165737b6e1fd4227ec691"
     ],
     "scripts/security/slither-reviewed-sovereign-toolchain-v1.json": [
       "100644",
