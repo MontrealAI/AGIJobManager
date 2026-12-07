@@ -39,7 +39,7 @@ jobs:
       automatic_publication: ${{ steps.published_source.outputs.authorized }}
       publication_source: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha || github.sha }}
     name: Build and check website
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
