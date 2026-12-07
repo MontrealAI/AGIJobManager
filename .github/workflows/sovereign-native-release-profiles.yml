@@ -108,7 +108,25 @@ jobs:
         run: |
           set -euo pipefail
           py="$RUNNER_TEMP/wallet/bin/python"
-          "$py" -B scripts/integrations/test_sovereign_foundation_release.py -v
+          python_flags=(-B)
+          if [[ "$FOUNDATION_RELEASE" = rc13 ]]; then
+            python_flags+=(-X pycache_prefix=/dev/null)
+            # Verify the direct API also fails closed when another caller imported the wallet first.
+            (cd scripts/integrations && "$py" -B - <<'PYCODE'
+          import os
+          import cryptogenesis.codec
+          from sovereign_foundation_release import verify_foundation_release
+          try:
+              verify_foundation_release("rc13", os.environ["FOUNDATION_SOURCE"])
+          except ValueError as exc:
+              if "cach" not in str(exc).lower():
+                  raise
+          else:
+              raise SystemExit("An ordinary preloaded wallet was accepted as authenticated RC.13")
+          PYCODE
+            )
+          fi
+          "$py" "${python_flags[@]}" scripts/integrations/test_sovereign_foundation_release.py -v
           mkdir -p "$RUNNER_TEMP/evidence"
           args=(--alpha "$GITHUB_WORKSPACE/alpha" --fleet "$GITHUB_WORKSPACE/fleet" --jobs "$RUNNER_TEMP/jobs")
           if [[ "$FOUNDATION_RELEASE" = rc12 ]]; then
@@ -120,7 +138,7 @@ jobs:
             grep -F 'installed wallet payload differs from the official RC.13 release' "$RUNNER_TEMP/mixed-wallet"
             "$py" -B scripts/integrations/qualify_sovereign_work.py "${args[@]}" > "$RUNNER_TEMP/legacy.json"
           fi
-          "$py" -B scripts/integrations/qualify_sovereign_work.py --foundation-release "$FOUNDATION_RELEASE" \
+          "$py" "${python_flags[@]}" scripts/integrations/qualify_sovereign_work.py --foundation-release "$FOUNDATION_RELEASE" \
             --trusted-source "$FOUNDATION_SOURCE" "${args[@]}" --public-evidence "$RUNNER_TEMP/evidence/public-proofs.zip" \
             > "$RUNNER_TEMP/evidence/manager-report.json"
       - name: Bind the public results to their installed sources and exact workflow attempt

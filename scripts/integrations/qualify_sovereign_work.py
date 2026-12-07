@@ -10,6 +10,11 @@ import sys
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from sovereign_foundation_release import RC12_SOURCE, RC13_SOURCE, prepare_cli_wallet_imports
+
+if __name__ == "__main__":
+    prepare_cli_wallet_imports(sys.argv[1:])
+
 from cryptogenesis.ledger import LedgerError
 from cryptogenesis.wallet import read_json, write_json
 from qualification.checkpoint_sync import state_head
@@ -17,7 +22,6 @@ from qualification.frontier_capture_campaign import Trial, commit
 from sovereign_compute import frontier_capture as capture
 
 import sovereign_work
-from sovereign_foundation_release import RC12_SOURCE, RC13_SOURCE
 
 
 def invoke(args, *, cwd, refused=False):

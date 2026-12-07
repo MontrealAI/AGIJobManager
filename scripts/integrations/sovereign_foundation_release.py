@@ -2,7 +2,11 @@
 
 from hashlib import sha256
 from importlib import import_module, metadata
+from importlib.machinery import SourceFileLoader
+from importlib.util import cache_from_source
+import os
 from pathlib import Path
+import stat
 import sys
 
 
@@ -11,6 +15,7 @@ RC13_SOURCE = "8aa36391db8cadd0fc80e74527261f6de66e31f9"
 RC13_WHEEL_SHA256 = "546d503338fc85fbc708fac860fb5c3200ec84e320d9cd40a20f8e56439eb5de"
 RC13_WALLET_SHA256 = "eedb61c5e092a52982521503f2a60adc4254c73fd8984e403607f05f76ec7605"
 WALLET_PACKAGES = ("cryptogenesis", "qualification", "sovereign_compute")
+_prepared_before_import = False
 
 
 def _wallet_members(root):
@@ -34,8 +39,6 @@ def _wallet_members(root):
 
 
 def _verify_loaded_wallet(root, members):
-    for package in WALLET_PACKAGES:
-        import_module(package)
     for name, module in sys.modules.copy().items():
         parts = name.split(".")
         if parts[0] not in WALLET_PACKAGES or module is None:
@@ -50,16 +53,31 @@ def _verify_loaded_wallet(root, members):
         source = expected.with_suffix(".py") if paths is None else expected / "__init__.py"
         if origin is None or Path(origin) != source or source.relative_to(root).as_posix() not in members:
             raise ValueError("loaded wallet module differs from the authenticated installation")
+        spec = getattr(module, "__spec__", None)
+        expected_cache = cache_from_source(str(source))
+        if (not isinstance(getattr(spec, "loader", None), SourceFileLoader)
+                or getattr(module, "__cached__", None) != expected_cache or spec.cached != expected_cache
+                or not Path(expected_cache).is_relative_to(Path(os.devnull))):
+            raise ValueError("wallet module was loaded outside the authenticated source-only cache policy")
 
 
-def verify_foundation_release(foundation_release="rc12", trusted_source=None):
-    """RC.12 preserves historical verification. RC.13 requires an independent source and installed wallet."""
-    if foundation_release == "rc12":
-        if trusted_source not in (None, RC12_SOURCE):
-            raise ValueError("trusted source differs from the selected RC.12 agreement profile")
-        return {"release": "rc12", "source": RC12_SOURCE, "wheelSha256": None, "installedWalletMembers": 0}
-    if foundation_release != "rc13" or trusted_source != RC13_SOURCE:
-        raise ValueError("select the released RC.13 agreement profile and its exact independent trusted source")
+def _select_source_loader():
+    global _prepared_before_import
+    # A character device cannot have children. CPython cannot read or create bytecode at this prefix.
+    if sys.implementation.name != "cpython" or not stat.S_ISCHR(os.stat(os.devnull).st_mode):
+        raise ValueError("RC.13 requires CPython with a verified source-only bytecode cache policy")
+    already_loaded = any(name.partition(".")[0] in WALLET_PACKAGES for name in sys.modules)
+    early_start = sys._xoptions.get("pycache_prefix") == os.devnull
+    if already_loaded and (sys.pycache_prefix != os.devnull or not (_prepared_before_import or early_start)):
+        raise ValueError("unverified wallet bytecode cache policy; start Python with -B -X pycache_prefix=/dev/null")
+    sys.pycache_prefix = os.devnull
+    sys.dont_write_bytecode = True
+    if not already_loaded:
+        _prepared_before_import = True
+
+
+def prepare_wallet_imports():
+    """Authenticate the wallet and select source loading before embedding any native modules."""
     try:
         distribution = metadata.distribution("cryptogenesis-omega")
     except metadata.PackageNotFoundError as error:
@@ -72,6 +90,32 @@ def verify_foundation_release(foundation_release="rc12", trusted_source=None):
     # In the published wheel this covers every member below the three wallet package roots.
     if distribution.version != "0.1.0" or len(members) != 810 or closure.hexdigest() != RC13_WALLET_SHA256:
         raise ValueError("installed wallet payload differs from the official RC.13 release")
+    _select_source_loader()
+    _verify_loaded_wallet(root, set(members))
+    return root, members
+
+
+def prepare_cli_wallet_imports(arguments):
+    explicit = "--foundation-release=rc13" in arguments or any(
+        flag == "--foundation-release" and value == "rc13" for flag, value in zip(arguments, arguments[1:]))
+    if explicit:
+        try:
+            prepare_wallet_imports()
+        except (OSError, ValueError) as error:
+            raise SystemExit(f"SOVEREIGN TEST operation refused: {error}") from error
+
+
+def verify_foundation_release(foundation_release="rc12", trusted_source=None):
+    """RC.12 preserves historical verification. RC.13 requires an independent source and installed wallet."""
+    if foundation_release == "rc12":
+        if trusted_source not in (None, RC12_SOURCE):
+            raise ValueError("trusted source differs from the selected RC.12 agreement profile")
+        return {"release": "rc12", "source": RC12_SOURCE, "wheelSha256": None, "installedWalletMembers": 0}
+    if foundation_release != "rc13" or trusted_source != RC13_SOURCE:
+        raise ValueError("select the released RC.13 agreement profile and its exact independent trusted source")
+    root, members = prepare_wallet_imports()
+    for package in WALLET_PACKAGES:
+        import_module(package)
     _verify_loaded_wallet(root, set(members))
     return {"release": "rc13", "source": RC13_SOURCE, "wheelSha256": RC13_WHEEL_SHA256,
             "installedWalletMembers": len(members)}

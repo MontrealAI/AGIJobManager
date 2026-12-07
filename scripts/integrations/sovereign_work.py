@@ -6,12 +6,17 @@ import os
 from pathlib import Path
 import re
 import stat
+import sys
+
+from sovereign_foundation_release import RC12_SOURCE, prepare_cli_wallet_imports, verify_foundation_release
+
+if __name__ == "__main__":
+    prepare_cli_wallet_imports(sys.argv[1:])
 
 from cryptogenesis.codec import MAX_INT, digest, loads
 from cryptogenesis.wallet import read_json, write_json
 from cryptogenesis.wallet_storage import regular_fd
 from sovereign_compute import frontier_capture as capture, native_jobs
-from sovereign_foundation_release import RC12_SOURCE, verify_foundation_release
 
 
 ORDER_SCHEMA = "agijobsv0.sovereign-work-order.v1"
