@@ -42,7 +42,7 @@
     "clsx": "2.1.1",
     "decode-uri-component": "file:vendor/decode-uri-component",
     "lucide-react": "0.445.0",
-    "next": "15.5.28",
+    "next": "15.5.29",
     "next-themes": "0.3.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
@@ -63,7 +63,7 @@
     "@types/react-dom": "18.3.0",
     "autoprefixer": "10.4.20",
     "eslint": "9.39.5",
-    "eslint-config-next": "15.5.28",
+    "eslint-config-next": "15.5.29",
     "fast-check": "3.20.0",
     "jsdom": "30.1.0",
     "postcss": "8.5.28",
@@ -75,7 +75,7 @@
   },
   "overrides": {
     "postcss": "8.5.28",
-    "ws@^8.0.0": "8.21.0",
+    "ws@^8.0.0": "8.23.1",
     "picomatch@^2.0.0": "2.3.2",
     "decode-uri-component": "$decode-uri-component",
     "uuid": "11.1.1",
@@ -87,6 +87,7 @@
     "zod@^3": "$zod",
     "zod@^4": "4.6.6",
     "undici@^8": "8.12.2",
-    "@vanilla-extract/css": "1.21.3"
+    "@vanilla-extract/css": "1.21.3",
+    "minimatch@^9": "11.0.10"
   }
 }

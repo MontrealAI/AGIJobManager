@@ -1,0 +1,31 @@
+{
+  "schema": "manager/slither-sovereign-toolchain-v1",
+  "predecessorReviewSha256": "a5ddd0659bca9a9906420fa832266925ef13e561f0d8a2967f5a92ead246240e",
+  "selectedLockSha256": {
+    "package-lock.json": "fa46c126e5264c68cec3fc20dbd923a51fad1c6ff3ad7ecd02b0c764c092deff",
+    "hardhat/package-lock.json": "e1f6dd5c49ff8c7505ad6fe6fff85255a9b5bd9697e17667a683e0f769469306"
+  },
+  "scanner": {
+    "slither": "0.11.6",
+    "forge": "1.7.1",
+    "solc": "0.8.37+commit.f401782d"
+  },
+  "qualification": {
+    "distinctFindings": 122,
+    "reports": {
+      "slither-extended.json": {
+        "entries": 12,
+        "findingRowsSha256": "066ed844f2eeaefd0935cecf9923502b4388aab91d2d1da8783bf298b0d96ce5"
+      },
+      "slither-reentrancy.json": {
+        "entries": 30,
+        "findingRowsSha256": "de67f82e290fe3602f6b88a80f8d847bf77d6f2f369d6056d9e1dedfecc2d46b"
+      },
+      "slither-all.json": {
+        "entries": 122,
+        "findingRowsSha256": "de3bcebf750c562d2be5db6f91b3af893e60f8bdabf6690701e7247b2e86257d"
+      }
+    },
+    "comparison": "Rows include the finding ID, detector, impact, confidence and complete description in ID order. All rows match the original dispositions. Every other indexed source and scanner input matches the predecessor."
+  }
+}

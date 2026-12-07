@@ -5,7 +5,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
-const { checkZodBackportAudit, restoreCssSource } = require('../check-zod-backport-audit.cjs');
+const { checkZodBackportAudit, restoreCssSource, loadToolchainProfile, restoreToolchainSource } = require('../check-zod-backport-audit.cjs');
 const fixtures = path.resolve(__dirname, '../../test/fixtures/zod-backport-audit');
 const repository = process.env.ZOD_AUDIT_TEST_REPOSITORY || path.resolve(__dirname, '../..');
 const registry4Source = process.env.ZOD_AUDIT_TEST_REGISTRY4 || path.join(repository, 'ui/node_modules/@wagmi/connectors/node_modules/zod');
@@ -13,13 +13,19 @@ const profile = JSON.parse(fs.readFileSync(path.join(__dirname, '../zod-backport
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'manager-zod-audit-controls-'));
 test.after(() => fs.rmSync(temporaryRoot, { recursive: true, force: true }));
 const nameOf = node => node.split('node_modules/').at(-1);
+const toolchain = loadToolchainProfile();
+function predecessorFile(name) {
+  const bytes = fs.readFileSync(path.join(repository, name));
+  return createHash('sha256').update(bytes).digest('hex') === toolchain.files[name].selected
+    ? restoreToolchainSource(name, bytes, toolchain) : bytes;
+}
 function constructedTree(scopeName) {
   const directory = fs.mkdtempSync(path.join(temporaryRoot, 'constructed-'));
   const root = path.join(directory, 'source');
   fs.mkdirSync(root);
   for (const relative of Object.keys(profile.packageFiles)) {
     fs.mkdirSync(path.dirname(path.join(root, relative)), { recursive: true });
-    let bytes = fs.readFileSync(path.join(repository, relative));
+    let bytes = predecessorFile(relative);
     if (relative === 'ui/package.json' || relative === 'ui/package-lock.json') bytes = restoreCssSource(relative, bytes);
     fs.writeFileSync(path.join(root, relative), bytes);
   }
@@ -306,7 +312,7 @@ test('even a mistaken current hash refresh cannot project away a non-version sou
 // the separately reviewed dependency replacement with real installed resolution.
 function cssFixture() {
   const fixture = constructedTree('ui');
-  for (const name of ['ui/package.json', 'ui/package-lock.json']) fs.copyFileSync(path.join(repository, name), path.join(fixture.root, name));
+  for (const name of ['ui/package.json', 'ui/package-lock.json']) fs.writeFileSync(path.join(fixture.root, name), predecessorFile(name));
   for (const name of ['@vanilla-extract/css', 'deepmerge-ts', 'modern-ahocorasick']) {
     const target = path.join(fixture.scopeRoot, 'node_modules', name);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -337,3 +343,36 @@ for (const mutation of ['unknown-advisory', 'unaffected-lock', 'mixed-vector', '
     assert.throws(() => checkZodBackportAudit(fixture.options));
   } finally { fs.rmSync(fixture.directory, { recursive: true }); }
 });
+
+for (const scopeName of ['root', 'hardhat', 'ui']) {
+  test(scopeName + ': qualified dependency graph retains the exact installed backport checks', () => {
+    const fixture = scopeName === 'ui' ? cssFixture() : constructedTree(scopeName);
+    try {
+      for (const relative of Object.keys(profile.packageFiles)) {
+        fs.copyFileSync(path.join(repository, relative), path.join(fixture.root, relative));
+      }
+      if (scopeName === 'ui') {
+        const decoder = 'decode-uri-component';
+        fs.cpSync(path.join(repository, 'ui/vendor', decoder), path.join(fixture.scopeRoot, 'vendor', decoder), { recursive: true });
+        fs.symlinkSync('../vendor/' + decoder, path.join(fixture.scopeRoot, 'node_modules', decoder), 'dir');
+      }
+      changeAudit(fixture, audit => { audit.metadata.dependencies = toolchain.dependencyCounts[scopeName]; });
+      const report = checkZodBackportAudit(fixture.options);
+      assert.equal(report.sourceDisposition, 'PASS');
+      assert.equal(report.registryAudit, 'FAILED_KNOWN_BACKPORT_MATCH');
+      assert.equal(report.packageSourceIdentity.toolchainDependencyReplacement.predecessor, toolchain.predecessor);
+      if (scopeName === 'ui') {
+        const decoder = path.join(fixture.scopeRoot, 'vendor/decode-uri-component/index.cjs');
+        const original = fs.readFileSync(decoder);
+        fs.appendFileSync(decoder, '\n');
+        assert.throws(() => checkZodBackportAudit(fixture.options), error => error.code === 'DECODER_SOURCE');
+        fs.writeFileSync(decoder, original);
+      }
+      const lock = 'hardhat/package-lock.json';
+      fs.writeFileSync(path.join(fixture.root, lock), predecessorFile(lock));
+      assert.throws(() => checkZodBackportAudit(fixture.options), error => error.code === 'TOOLCHAIN_PACKAGE_IDENTITY');
+    } finally {
+      fs.rmSync(fixture.directory, { recursive: true });
+    }
+  });
+}
