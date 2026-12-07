@@ -1,0 +1,68 @@
+{
+  "schema": "manager.successor-source.v1",
+  "base": "d6acab622698e44254f78a5e0b7e1023c223457e",
+  "required": {
+    ".github/workflows/ci.yml": [
+      "100644",
+      "b45f0d4553dbb78cf5b60e9eeb5b25bb68a20df6"
+    ],
+    ".github/workflows/manager-successor-source.yml": [
+      "100644",
+      "143143b182e77125afebe5febcafcbb75226016f"
+    ],
+    ".github/workflows/pages.yml": [
+      "100644",
+      "4d415dfe0f5d7164d8499bee5291636895bc4bcc"
+    ],
+    ".github/workflows/ui.yml": [
+      "100644",
+      "9acb7ac401c68f17cef14a186b2bb8eca581545d"
+    ],
+    "scripts/release/manager-successor-source.py": [
+      "100644",
+      "11a181137585f32c9828ad308e470a7f88e1506b"
+    ]
+  },
+  "companions": {
+    "nativeWork": {
+      "docs/successor/SOVEREIGN_TEST.md": [
+        "100644",
+        "b785fa96392093e9477d1a3b9acfdcde5506321e"
+      ],
+      "scripts/integrations/qualify_sovereign_work.py": [
+        "100644",
+        "cac6691aadf8278e04338d33aab8e594aadfe662"
+      ],
+      "scripts/integrations/sovereign_work.py": [
+        "100644",
+        "ed2a96f8010a520529cfa22e00055e80aa8f70fa"
+      ]
+    },
+    "nativeReceipts": {
+      ".github/workflows/sovereign-receipts-release.yml": [
+        "100644",
+        "63f67afc7ea16988c166c07fdf0c15b45b630e5a"
+      ],
+      "config/manager-sovereign-receipts-v1.json": [
+        "100644",
+        "24eaac168492cd7f901730f96a16f90a31e613e9"
+      ],
+      "docs/OPERATIONS/SOVEREIGN_TESTNET.md": [
+        "100644",
+        "3dfdf39dea45de03b1521f649d8a9ed659ef6334"
+      ],
+      "scripts/integrations/sovereign-testnet-receipt.mjs": [
+        "100644",
+        "d6b8425f0da939eb4675c6e7eb641768acae5d08"
+      ],
+      "scripts/integrations/sovereign-testnet-receipt.test.mjs": [
+        "100644",
+        "106ee788bce80a9bf7274618299028a484086ad1"
+      ],
+      "scripts/release/sovereign-receipts-profile.py": [
+        "100644",
+        "632d5dca4d5b460c186fa558427408537eeb9ecd"
+      ]
+    }
+  }
+}

@@ -1,0 +1,62 @@
+name: Manager versioned successor inventory
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  historical:
+    strategy:
+      matrix:
+        source: [5d5670df9dbbc79da115e0a44b71989f34df58c1, d6acab622698e44254f78a5e0b7e1023c223457e]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ matrix.source }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run the original full source verifier on its own historical checkout
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          EXPECTED_COMMIT: ${{ matrix.source }}
+        run: |
+          python3 - <<'PY'
+          import os, runpy, sys
+          from pathlib import Path
+          sys.path.insert(0, 'scripts/release')
+          program = runpy.run_path('scripts/release/run-discovery-preservation.py')
+          actual = program['validate_current'](Path.cwd())
+          if actual != os.environ['EXPECTED_COMMIT']:
+              raise SystemExit('Historical source identity differs')
+          print(actual)
+          PY
+
+  successor:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the entire committed difference against the versioned profile
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 scripts/release/manager-successor-source.py --source "$EXPECTED_COMMIT" \
+            --manifest-sha256 "$(sha256sum config/manager-successor-source-v1.json | cut -d' ' -f1)" \
+            > "$RUNNER_TEMP/manager-successor-source.json"
+          cat "$RUNNER_TEMP/manager-successor-source.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: manager-successor-source-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/manager-successor-source.json
+          if-no-files-found: error

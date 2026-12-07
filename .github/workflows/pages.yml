@@ -89,7 +89,9 @@ jobs:
         run: |
           npm run successor:test
           node --test scripts/successor/source-identity.test.mjs
-          python3 scripts/release/run-discovery-preservation.py --pages build/pages
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/release/manager-successor-source.py \
+            --source "$(git rev-parse HEAD)" \
+            --manifest-sha256 "$(sha256sum config/manager-successor-source-v1.json | cut -d' ' -f1)" --pages build/pages
       - name: Install browser test dependencies
         run: |
           npm ci
