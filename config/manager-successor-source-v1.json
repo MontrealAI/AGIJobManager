@@ -97,7 +97,7 @@
     "nativeReceipts": {
       ".github/workflows/sovereign-receipts-release.yml": [
         "100644",
-        "63f67afc7ea16988c166c07fdf0c15b45b630e5a"
+        "d32e2cef005c28d94990b6f42f3bfc154a53ccbe"
       ],
       "config/manager-sovereign-receipts-v1.json": [
         "100644",
